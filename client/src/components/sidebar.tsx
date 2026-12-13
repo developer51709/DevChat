@@ -1,4 +1,5 @@
 import { useState, useEffect } from "react";
+import { motion, useReducedMotion } from "motion/react";
 import { useQuery, useMutation } from "@tanstack/react-query";
 import { Link } from "wouter";
 import { Hash, MessageSquare, Plus, Settings, Shield, Trash2, MoreHorizontal, X } from "lucide-react";
@@ -53,6 +54,11 @@ export function Sidebar({
   isAdmin,
   onClose,
 }: SidebarProps) {
+  const prefersReducedMotion = useReducedMotion();
+  const pillTransition = prefersReducedMotion
+    ? { duration: 0 }
+    : { type: "spring" as const, stiffness: 420, damping: 38 };
+
   return (
     <div className="flex flex-col h-full bg-card text-muted-foreground">
       <div
@@ -98,15 +104,22 @@ export function Sidebar({
                 <div
                   key={channel.id}
                   className={`
-                    group flex items-center gap-1 rounded-[10px] transition-colors
+                    relative group flex items-center gap-1 rounded-[10px] transition-colors
                     ${activeChannelId === channel.id
-                      ? "bg-accent text-foreground"
+                      ? "text-foreground"
                       : "text-muted-foreground hover:bg-accent/70 hover:text-foreground"}
                   `}
                 >
+                  {activeChannelId === channel.id && (
+                    <motion.span
+                      layoutId="active-channel-pill"
+                      className="absolute inset-0 rounded-[10px] bg-accent"
+                      transition={pillTransition}
+                    />
+                  )}
                   <button
                     onClick={() => onChannelSelect(channel.id)}
-                    className="flex flex-1 min-w-0 items-center gap-2 px-2 py-1.5 rounded-[10px] text-left focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-white/40"
+                    className="relative z-10 flex flex-1 min-w-0 items-center gap-2 px-2 py-1.5 rounded-[10px] text-left focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-white/40"
                     aria-current={activeChannelId === channel.id ? "true" : undefined}
                   >
                     <Hash className="h-5 w-5 flex-shrink-0 text-muted-foreground/80" />
@@ -158,18 +171,25 @@ export function Sidebar({
                   key={convUser.id}
                   onClick={() => onDMSelect(convUser.id)}
                   className={`
-                    w-full flex items-center gap-2 px-2 py-1 rounded-[10px] transition-colors group
-                    ${activeDMUserId === convUser.id 
-                      ? "bg-accent text-foreground" 
+                    relative w-full flex items-center gap-2 px-2 py-1 rounded-[10px] transition-colors group
+                    ${activeDMUserId === convUser.id
+                      ? "text-foreground"
                       : "hover:bg-accent/70 hover:text-foreground"}
                   `}
                 >
-                  <div className="relative">
+                  {activeDMUserId === convUser.id && (
+                    <motion.span
+                      layoutId="active-dm-pill"
+                      className="absolute inset-0 rounded-[10px] bg-accent"
+                      transition={pillTransition}
+                    />
+                  )}
+                  <div className="relative z-10">
                     <div className="h-8 w-8 rounded-full bg-primary/20 flex items-center justify-center text-primary font-bold text-xs">
                       {(convUser.displayName || convUser.username).slice(0, 2).toUpperCase()}
                     </div>
                   </div>
-                  <span className="truncate flex-1 text-left">
+                  <span className="relative z-10 truncate flex-1 text-left">
                     {convUser.displayName || convUser.username}
                   </span>
                 </button>

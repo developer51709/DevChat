@@ -370,32 +370,65 @@ export function MessageList({
               </div>
 
               {!isEditing && (
-                <div className="flex items-center gap-2 opacity-100 lg:opacity-0 lg:group-hover:opacity-100 transition-opacity">
+                <div className="flex items-center gap-2 lg:opacity-0 lg:group-hover:opacity-100 transition-opacity">
                   {isCurrentUser ? (
                     <div className="flex items-center">
-                      <Button
-                        variant="ghost"
-                        size="icon"
-                        className="h-8 w-8 text-muted-foreground hover:text-foreground"
-                        onClick={() => {
-                          setEditingId(message.id);
-                          setEditContent(message.content);
-                        }}
-                        aria-label="Edit message"
-                        data-testid={`button-edit-message-${message.id}`}
-                      >
-                        <Edit2 className="h-4 w-4" />
-                      </Button>
-                      <Button
-                        variant="ghost"
-                        size="icon"
-                        className="h-8 w-8 text-muted-foreground hover:text-destructive"
-                        onClick={() => deleteMutation.mutate(message.id)}
-                        aria-label="Delete message"
-                        data-testid={`button-delete-message-${message.id}`}
-                      >
-                        <Trash2 className="h-4 w-4" />
-                      </Button>
+                      {/* Phones get one quiet menu instead of two icons per row. */}
+                      <div className="hidden items-center lg:flex">
+                        <Button
+                          variant="ghost"
+                          size="icon"
+                          className="h-8 w-8 text-muted-foreground hover:text-foreground"
+                          onClick={() => {
+                            setEditingId(message.id);
+                            setEditContent(message.content);
+                          }}
+                          aria-label="Edit message"
+                          data-testid={`button-edit-message-${message.id}`}
+                        >
+                          <Edit2 className="h-4 w-4" />
+                        </Button>
+                        <Button
+                          variant="ghost"
+                          size="icon"
+                          className="h-8 w-8 text-muted-foreground hover:text-destructive"
+                          onClick={() => deleteMutation.mutate(message.id)}
+                          aria-label="Delete message"
+                          data-testid={`button-delete-message-${message.id}`}
+                        >
+                          <Trash2 className="h-4 w-4" />
+                        </Button>
+                      </div>
+                      <DropdownMenu>
+                        <DropdownMenuTrigger asChild>
+                          <Button
+                            variant="ghost"
+                            size="icon"
+                            className="h-8 w-8 text-muted-foreground hover:text-foreground lg:hidden"
+                            aria-label="Message actions"
+                          >
+                            <MoreVertical className="h-4 w-4" />
+                          </Button>
+                        </DropdownMenuTrigger>
+                        <DropdownMenuContent align="end">
+                          <DropdownMenuItem
+                            onClick={() => {
+                              setEditingId(message.id);
+                              setEditContent(message.content);
+                            }}
+                          >
+                            <Edit2 className="mr-2 h-4 w-4" />
+                            Edit message
+                          </DropdownMenuItem>
+                          <DropdownMenuItem
+                            className="text-destructive"
+                            onClick={() => deleteMutation.mutate(message.id)}
+                          >
+                            <Trash2 className="mr-2 h-4 w-4" />
+                            Delete message
+                          </DropdownMenuItem>
+                        </DropdownMenuContent>
+                      </DropdownMenu>
                     </div>
                   ) : (
                     <DropdownMenu>

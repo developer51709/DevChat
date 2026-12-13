@@ -1,4 +1,4 @@
-import { useState, useRef, KeyboardEvent } from "react";
+import { useState, useRef, useEffect, KeyboardEvent } from "react";
 import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
 import { Send, Paperclip, X, Loader2, FileText, Image as ImageIcon } from "lucide-react";
@@ -28,7 +28,16 @@ export function MessageInput({
   const [pendingFiles, setPendingFiles] = useState<PendingFile[]>([]);
   const [uploading, setUploading] = useState(false);
   const fileInputRef = useRef<HTMLInputElement>(null);
+  const textareaRef = useRef<HTMLTextAreaElement>(null);
   const { toast } = useToast();
+
+  // The box grows with the text, up to four lines.
+  useEffect(() => {
+    const el = textareaRef.current;
+    if (!el) return;
+    el.style.height = "auto";
+    el.style.height = `${Math.min(el.scrollHeight, 128)}px`;
+  }, [message]);
 
   const uploadFile = async (file: File): Promise<string> => {
     const formData = new FormData();
@@ -104,8 +113,8 @@ export function MessageInput({
           <div className="flex flex-wrap gap-2 mb-3">
             {pendingFiles.map((pf, i) => (
               <div
-                key={i}
-                className="relative group flex items-center gap-2 bg-muted rounded-xl p-2"
+                key={`${pf.file.name}-${i}`}
+                className="relative group flex items-center gap-2 bg-muted rounded-2xl p-2 pr-3"
               >
                 {pf.previewUrl ? (
                   <img
@@ -125,6 +134,7 @@ export function MessageInput({
                 <button
                   onClick={() => removeFile(i)}
                   className="absolute -top-1.5 -right-1.5 h-5 w-5 rounded-full bg-destructive text-destructive-foreground flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity"
+                  aria-label={`Remove ${pf.file.name}`}
                 >
                   <X className="h-3 w-3" />
                 </button>
@@ -133,7 +143,7 @@ export function MessageInput({
           </div>
         )}
 
-        <div className="flex gap-2 items-end bg-accent rounded-3xl p-2.5">
+        <div className="flex gap-1 items-end bg-accent rounded-3xl p-1.5 transition-shadow focus-within:ring-2 focus-within:ring-inset focus-within:ring-primary/60">
           <input
             type="file"
             ref={fileInputRef}
@@ -148,18 +158,20 @@ export function MessageInput({
             size="icon"
             onClick={() => fileInputRef.current?.click()}
             disabled={disabled || uploading}
-            className="flex-shrink-0"
+            className="flex-shrink-0 text-muted-foreground hover:text-foreground"
             aria-label="Attach a file"
             data-testid="button-attach-file"
           >
             <Paperclip className="h-4 w-4" />
           </Button>
           <Textarea
+            ref={textareaRef}
+            rows={1}
             value={message}
             onChange={(e) => setMessage(e.target.value)}
             onKeyDown={handleKeyDown}
             placeholder={`Message ${channelName ? `#${channelName}` : "..."}`}
-            className="resize-none border-0 bg-transparent text-base focus-visible:ring-0 p-0 min-h-[2.5rem] max-h-32"
+            className="resize-none border-0 bg-transparent text-base focus-visible:ring-0 py-2 px-1 min-h-[2.25rem] max-h-32"
             disabled={disabled || uploading}
             data-testid="input-message"
           />
@@ -174,7 +186,7 @@ export function MessageInput({
             {uploading ? <Loader2 className="h-4 w-4 animate-spin" /> : <Send className="h-4 w-4" />}
           </Button>
         </div>
-        <p className="hidden sm:block text-xs text-muted-foreground mt-2">
+        <p className="hidden sm:block text-xs text-muted-foreground mt-2 text-center">
           Press Enter to send, Shift+Enter for new line
         </p>
       </div>

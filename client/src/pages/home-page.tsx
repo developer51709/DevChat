@@ -266,6 +266,13 @@ export default function HomePage() {
   const activeChannel = safeChannels.find((c) => c.id === activeChannelId);
   const activeDMUser = safeConversations.find((u) => u.id === activeDMUserId);
 
+  const headerTitle =
+    viewMode === "channel" && activeChannel
+      ? `# ${activeChannel.name}`
+      : viewMode === "dm" && activeDMUser
+        ? `@ ${activeDMUser.displayName || activeDMUser.username}`
+        : branding.appName;
+
   return (
     <div className="app-shell flex bg-background overflow-hidden relative">
       {/* Mobile sidebar: backdrop fades, drawer slides in with a spring */}
@@ -339,13 +346,18 @@ export default function HomePage() {
             >
               <Menu className="h-6 w-6" />
             </Button>
-            {viewMode === "channel" && activeChannel ? (
-              <h1 className="text-base font-semibold text-foreground truncate"># {activeChannel.name}</h1>
-            ) : viewMode === "dm" && activeDMUser ? (
-              <h1 className="text-base font-semibold text-foreground truncate">@ {activeDMUser.displayName || activeDMUser.username}</h1>
-            ) : (
-              <h1 className="text-base font-semibold text-foreground truncate">{branding.appName}</h1>
-            )}
+            <AnimatePresence mode="popLayout" initial={false}>
+              <motion.h1
+                key={headerTitle}
+                initial={prefersReducedMotion ? false : { opacity: 0, filter: "blur(4px)" }}
+                animate={{ opacity: 1, filter: "blur(0px)" }}
+                exit={prefersReducedMotion ? undefined : { opacity: 0, filter: "blur(4px)" }}
+                transition={{ duration: prefersReducedMotion ? 0 : 0.22, ease: "easeOut" }}
+                className="text-base font-semibold text-foreground truncate"
+              >
+                {headerTitle}
+              </motion.h1>
+            </AnimatePresence>
           </div>
           <div className="flex items-center gap-1 flex-shrink-0">
             {isAdmin && (
