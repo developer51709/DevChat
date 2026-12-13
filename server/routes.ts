@@ -3,30 +3,14 @@ import { createServer, type Server } from "http";
 import { WebSocketServer, WebSocket } from "ws";
 import { storage } from "./storage";
 import { setupAuth, hashPassword, comparePasswords, requireAuth } from "./auth";
-import multer from "multer";
-import path from "path";
-import { existsSync, mkdirSync } from "fs";
 import { config } from "../config";
-
-const uploadsDir = path.join(process.cwd(), "uploads");
-if (!existsSync(uploadsDir)) mkdirSync(uploadsDir, { recursive: true });
-
-const upload = multer({
-  storage: multer.diskStorage({
-    destination: (_req, _file, cb) => cb(null, uploadsDir),
-    filename: (_req, file, cb) => {
-      const uniqueSuffix = `${Date.now()}-${Math.round(Math.random() * 1e9)}`;
-      cb(null, `${uniqueSuffix}${path.extname(file.originalname)}`);
-    },
-  }),
-  limits: { fileSize: config.server.maxUploadMb * 1024 * 1024 },
-  fileFilter: (_req, file, cb) => {
-    const allowed = new RegExp(config.server.allowedUploadTypes.join("|"), "i");
-    const ext = path.extname(file.originalname).toLowerCase().replace(".", "");
-    if (allowed.test(ext)) cb(null, true);
-    else cb(new Error("File type not allowed"));
-  },
-});
+import {
+  attachmentUpload,
+  avatarUpload,
+  attachmentUrl,
+  avatarUrl,
+  finalizeUpload,
+} from "./cdn";
 import {
   insertChannelSchema,
   insertMessageSchema,
@@ -99,18 +83,25 @@ export async function registerRoutes(app: Express): Promise<Server> {
   setupAuth(app);
 
   // File upload endpoint
-  app.post("/api/upload", requireAuth, blockWhenUploadsDisabled, upload.single("file"), (req, res) => {
-    if (!req.file) return res.status(400).send("No file uploaded");
-    const fileUrl = `/uploads/${req.file.filename}`;
-    res.json({ url: fileUrl, name: req.file.originalname, size: req.file.size, mimetype: req.file.mimetype });
+  app.post("/api/upload", requireAuth, blockWhenUploadsDisabled, attachmentUpload.single("file"), async (req, res) => {
+    try {
+      if (!req.file) return res.status(400).send("No file uploaded");
+      const filename = await finalizeUpload(req.file, "attachment");
+      const fileUrl = attachmentUrl(filename);
+      res.json({ url: fileUrl, name: req.file.originalname, size: req.file.size, mimetype: req.file.mimetype });
+    } catch (error: any) {
+      console.error("Upload failed:", error);
+      res.status(500).send("Upload failed");
+    }
   });
 
   // Avatar upload endpoint
-  app.post("/api/user/avatar", requireAuth, blockWhenUploadsDisabled, upload.single("avatar"), async (req, res) => {
+  app.post("/api/user/avatar", requireAuth, blockWhenUploadsDisabled, avatarUpload.single("avatar"), async (req, res) => {
     try {
       if (!req.file) return res.status(400).send("No file uploaded");
-      const avatarUrl = `/uploads/${req.file.filename}`;
-      const user = await storage.updateUser(req.user!.id, { avatarUrl });
+      const filename = await finalizeUpload(req.file, "avatar");
+      const newAvatarUrl = avatarUrl(req.user!.id, filename);
+      const user = await storage.updateUser(req.user!.id, { avatarUrl: newAvatarUrl });
       const { password: _, ...safeUser } = user;
 
       wss.clients.forEach((client) => {

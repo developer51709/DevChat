@@ -75,11 +75,16 @@ export function MessageInput({
     }
   };
 
+  // On phones the Enter key adds a line. The send button sends the message.
+  const isPhoneLayout = () =>
+    typeof window !== "undefined" &&
+    window.matchMedia("(max-width: 639px)").matches;
+
   const handleKeyDown = (e: KeyboardEvent<HTMLTextAreaElement>) => {
-    if (e.key === "Enter" && !e.shiftKey) {
-      e.preventDefault();
-      handleSend();
-    }
+    if (e.key !== "Enter" || e.shiftKey) return;
+    if (isPhoneLayout()) return;
+    e.preventDefault();
+    handleSend();
   };
 
   const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {

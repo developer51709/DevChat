@@ -1,17 +1,22 @@
 import express, { type Request, Response, NextFunction } from "express";
 import { registerRoutes } from "./routes";
 import { setupVite, serveStatic, log } from "./vite";
-import path from "path";
-import { existsSync, mkdirSync } from "fs";
 import { config } from "../config";
-
-const uploadsDir = path.join(process.cwd(), "uploads");
-if (!existsSync(uploadsDir)) mkdirSync(uploadsDir, { recursive: true });
+import { cdnRouter, startCdnServer, uploadsDir } from "./cdn";
 
 const app = express();
 app.use(express.json());
 app.use(express.urlencoded({ extended: false }));
-app.use("/uploads", express.static(uploadsDir));
+// Old files from before the CDN: serve them with the same cache rules.
+app.use(
+  "/uploads",
+  express.static(uploadsDir, {
+    immutable: true,
+    maxAge: "1y",
+    setHeaders: (res) => res.setHeader("X-Content-Type-Options", "nosniff"),
+  }),
+);
+app.use("/cdn", cdnRouter());
 
 app.use((req, res, next) => {
   const start = Date.now();
@@ -65,6 +70,9 @@ app.use((req, res, next) => {
 
   // The port and host come from config/server.json. The PORT environment
   // variable overrides the port.
+  // Optional second listener for the asset CDN (cdn.json → port).
+  startCdnServer();
+
   const port = config.server.port;
   server.listen({
     port,

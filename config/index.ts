@@ -7,13 +7,14 @@
  * - `branding.json`  app name, tagline, description
  * - `database.json`  storage backend and data folder
  * - `server.json`    port, host, upload limits
+ * - `cdn.json`       asset CDN port and public base URL
  * - `features.json`  feature switches and limits
  *
  * The files are imported, so they end up in the server bundle and in the
  * client build. A bad value stops the app at startup with a clear message.
  *
- * Environment variables win over the files: `PORT`, `DATABASE_PROVIDER` and
- * `DATABASE_JSON_DIR`.
+ * Environment variables win over the files: `PORT`, `DATABASE_PROVIDER`,
+ * `DATABASE_JSON_DIR`, `CDN_PORT` and `CDN_BASE_URL`.
  */
 import path from "node:path";
 import { z } from "zod";
@@ -21,6 +22,7 @@ import branding from "./branding.json";
 import database from "./database.json";
 import features from "./features.json";
 import server from "./server.json";
+import cdn from "./cdn.json";
 
 const brandingSchema = z.object({
   appName: z.string().min(1),
@@ -38,6 +40,11 @@ const serverSchema = z.object({
   host: z.string().min(1),
   maxUploadMb: z.number().positive(),
   allowedUploadTypes: z.array(z.string().min(1)).min(1),
+});
+
+const cdnSchema = z.object({
+  port: z.number().int().min(1).max(65535).nullable(),
+  publicBaseUrl: z.string(),
 });
 
 const featuresSchema = z.object({
@@ -58,6 +65,7 @@ function readConfig<T>(name: string, schema: z.ZodType<T>, value: unknown): T {
 
 const parsedServer = readConfig("server", serverSchema, server);
 const parsedDatabase = readConfig("database", databaseSchema, database);
+const parsedCdn = readConfig("cdn", cdnSchema, cdn);
 
 const environmentPort = Number(process.env.PORT);
 const port =
@@ -65,10 +73,20 @@ const port =
     ? environmentPort
     : parsedServer.port;
 
+const environmentCdnPort = Number(process.env.CDN_PORT);
+const cdnPort =
+  Number.isInteger(environmentCdnPort) && environmentCdnPort > 0
+    ? environmentCdnPort
+    : parsedCdn.port;
+
 export const config = {
   branding: readConfig("branding", brandingSchema, branding),
   features: readConfig("features", featuresSchema, features),
   server: { ...parsedServer, port },
+  cdn: {
+    port: cdnPort,
+    publicBaseUrl: process.env.CDN_BASE_URL ?? parsedCdn.publicBaseUrl,
+  },
   database: {
     ...parsedDatabase,
     provider: process.env.DATABASE_PROVIDER ?? parsedDatabase.provider,

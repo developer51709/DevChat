@@ -17,6 +17,7 @@ import {
 } from "@/components/ui/dropdown-menu";
 import { useAuth } from "@/hooks/use-auth";
 import { motion, useReducedMotion } from "motion/react";
+import { assetUrl } from "@/lib/cdn";
 
 interface MessageListProps {
   messages: MessageWithUser[];
@@ -37,12 +38,17 @@ function isImageUrl(url: string) {
 }
 
 function AttachmentDisplay({ url, name }: { url: string; name?: string }) {
-  const filename = name || url.split("/").pop() || "file";
+  const lastPart = url.split("/").pop() || "file";
+  let filename = name || lastPart;
+  try {
+    filename = name || decodeURIComponent(lastPart);
+  } catch {}
+  const src = assetUrl(url);
   if (isImageUrl(url)) {
     return (
-      <a href={url} target="_blank" rel="noopener noreferrer" className="block mt-2">
+      <a href={src} target="_blank" rel="noopener noreferrer" className="block mt-2">
         <img
-          src={url}
+          src={src}
           alt={filename}
           className="max-w-xs max-h-64 rounded-xl object-cover hover:opacity-90 transition-opacity"
         />
@@ -51,7 +57,7 @@ function AttachmentDisplay({ url, name }: { url: string; name?: string }) {
   }
   return (
     <a
-      href={url}
+      href={src}
       target="_blank"
       rel="noopener noreferrer"
       className="inline-flex items-center gap-2 mt-2 px-3 py-2 rounded-[10px] bg-muted text-sm text-foreground hover:bg-accent transition-colors"
@@ -246,7 +252,7 @@ export function MessageList({
                 {showAvatar ? (
                   <Link href={`/profile/${message.userId}`}>
                     <Avatar className="h-10 w-10 cursor-pointer hover:opacity-80 transition-opacity">
-                      <AvatarImage src={(message.user as any).avatarUrl || ""} alt={message.user.username} />
+                      <AvatarImage src={assetUrl((message.user as any).avatarUrl)} alt={message.user.username} />
                       <AvatarFallback className="bg-primary/20 text-primary font-semibold">
                         {(message.user.displayName || message.user.username).slice(0, 2).toUpperCase()}
                       </AvatarFallback>
@@ -327,7 +333,7 @@ export function MessageList({
                 ) : (
                   <>
                     <p
-                      className="text-base text-foreground break-words"
+                      className="text-base text-foreground break-words whitespace-pre-wrap"
                       data-testid={`message-content-${message.id}`}
                     >
                       {message.content}

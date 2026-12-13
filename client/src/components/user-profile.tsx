@@ -1,4 +1,5 @@
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
+import { assetUrl } from "@/lib/cdn";
 import { Button } from "@/components/ui/button";
 import { Link } from "wouter";
 import {
@@ -38,7 +39,7 @@ export function UserProfile({ user, messageCount = 0, onLogout, onStartDM }: Use
           >
             <div className="relative">
               <Avatar className="h-10 w-10">
-                <AvatarImage src={user.avatarUrl || ""} alt={user.username} />
+                <AvatarImage src={assetUrl(user.avatarUrl)} alt={user.username} />
                 <AvatarFallback className="bg-primary/20 text-primary font-semibold">
                   {(user.displayName || user.username).slice(0, 2).toUpperCase()}
                 </AvatarFallback>

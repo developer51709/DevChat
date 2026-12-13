@@ -1,6 +1,7 @@
 import { useState, useEffect, useCallback, useRef } from "react";
 import { useQuery, useMutation } from "@tanstack/react-query";
 import { useAuth } from "@/hooks/use-auth";
+import { assetUrl } from "@/lib/cdn";
 import { useWebSocket } from "@/hooks/use-websocket";
 import { Sidebar } from "@/components/sidebar";
 import { MessageList } from "@/components/message-list";
@@ -371,7 +372,7 @@ export default function HomePage() {
               <DropdownMenuTrigger asChild>
                 <Button variant="ghost" size="icon" className="h-9 w-9 rounded-full" aria-label="Account menu">
                   <Avatar className="h-8 w-8">
-                    <AvatarImage src={user?.avatarUrl || ""} alt={user?.username || "User"} />
+                    <AvatarImage src={assetUrl(user?.avatarUrl)} alt={user?.username || "User"} />
                     <AvatarFallback className="bg-primary/20 text-primary text-xs font-semibold">
                       {(user?.displayName || user?.username || "?").slice(0, 2).toUpperCase()}
                     </AvatarFallback>

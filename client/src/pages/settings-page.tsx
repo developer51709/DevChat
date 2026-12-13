@@ -1,4 +1,5 @@
 import { useAuth } from "@/hooks/use-auth";
+import { assetUrl } from "@/lib/cdn";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { updateProfileSchema, updatePasswordSchema } from "@shared/schema";
@@ -147,7 +148,7 @@ export default function SettingsPage() {
             <div className="flex items-center gap-6">
               <div className="relative">
                 <Avatar className="h-20 w-20">
-                  <AvatarImage src={user?.avatarUrl || ""} alt={user?.username} />
+                  <AvatarImage src={assetUrl(user?.avatarUrl)} alt={user?.username} />
                   <AvatarFallback className="bg-primary/20 text-primary text-xl font-semibold">
                     {(user?.displayName || user?.username || "?").slice(0, 2).toUpperCase()}
                   </AvatarFallback>

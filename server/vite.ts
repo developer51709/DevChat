@@ -5,6 +5,13 @@ import { createServer as createViteServer, createLogger } from "vite";
 import { type Server } from "http";
 import viteConfig from "../vite.config";
 import { nanoid } from "nanoid";
+import { config } from "../config";
+
+/** Tells the client which host serves the files. Empty means "this host". */
+function withCdnBase(html: string): string {
+  const base = config.cdn.publicBaseUrl.replace(/"/g, "&quot;");
+  return html.replace("<head>", `<head>\n    <meta name="cdn-base" content="${base}" />`);
+}
 
 const viteLogger = createLogger();
 
@@ -58,7 +65,7 @@ export async function setupVite(app: Express, server: Server) {
         `src="/src/main.tsx"`,
         `src="/src/main.tsx?v=${nanoid()}"`,
       );
-      const page = await vite.transformIndexHtml(url, template);
+      const page = await vite.transformIndexHtml(url, withCdnBase(template));
       res.status(200).set({ "Content-Type": "text/html" }).end(page);
     } catch (e) {
       vite.ssrFixStacktrace(e as Error);
@@ -76,10 +83,17 @@ export function serveStatic(app: Express) {
     );
   }
 
-  app.use(express.static(distPath));
+  app.use(express.static(distPath, { index: false }));
 
   // fall through to index.html if the file doesn't exist
-  app.use("*", (_req, res) => {
-    res.sendFile(path.resolve(distPath, "index.html"));
+  app.use("*", async (_req, res) => {
+    const template = await fs.promises.readFile(
+      path.resolve(distPath, "index.html"),
+      "utf-8",
+    );
+    res
+      .status(200)
+      .set({ "Content-Type": "text/html" })
+      .end(withCdnBase(template));
   });
 }
