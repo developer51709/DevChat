@@ -40,8 +40,7 @@ function CrossFadeText({
         filter: active ? "blur(0px)" : "blur(6px)",
       }}
       transition={{ duration }}
-      style={{ pointerEvents: active ? "auto" : "none" }}
-      className={`col-start-1 row-start-1 ${className ?? ""}`}
+      className={`pointer-events-none col-start-1 row-start-1 select-none ${className ?? ""}`}
     >
       {children}
     </motion.span>
