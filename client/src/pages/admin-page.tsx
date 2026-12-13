@@ -174,12 +174,12 @@ export default function AdminPage() {
           <TabsTrigger value="logs">Moderation Logs</TabsTrigger>
         </TabsList>
 
-        <TabsContent value="users" className="space-y-4">
+        <TabsContent value="users" className="space-y-4 animate-in fade-in-0 duration-150">
           {/* Phones: one card per user, so every control stays on screen */}
           <div className="space-y-3 sm:hidden">
             {users?.length ? (
               users.map((user) => (
-                <div key={user.id} className="space-y-3 rounded-lg border bg-card p-4">
+                <div key={user.id} className="space-y-3 rounded-[10px] bg-muted p-4">
                   <div className="flex items-start justify-between gap-2">
                     <div className="flex min-w-0 items-center gap-2">
                       <div className="flex h-8 w-8 flex-shrink-0 items-center justify-center rounded-full bg-primary/10">
@@ -206,7 +206,7 @@ export default function AdminPage() {
                     </span>
                     {renderRoleSelect(user, "w-[150px]")}
                   </div>
-                  <div className="flex items-center justify-end gap-2 border-t pt-3">
+                  <div className="flex items-center justify-end gap-2 pt-3">
                     {renderActions(user, true)}
                   </div>
                 </div>
@@ -254,12 +254,12 @@ export default function AdminPage() {
           </div>
         </TabsContent>
 
-        <TabsContent value="logs">
+        <TabsContent value="logs" className="animate-in fade-in-0 duration-150">
           {/* Phones: one card per log entry */}
           <div className="space-y-3 sm:hidden">
             {logs?.length ? (
               logs.map((log) => (
-                <div key={log.id} className="space-y-2 rounded-lg border bg-card p-4">
+                <div key={log.id} className="space-y-2 rounded-[10px] bg-muted p-4">
                   <div className="flex items-center justify-between gap-2">
                     <span className="font-medium capitalize">
                       {log.action.replace("_", " ")}

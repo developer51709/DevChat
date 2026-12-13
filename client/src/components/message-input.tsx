@@ -96,7 +96,7 @@ export function MessageInput({
 
   return (
     <div
-      className="p-4 border-t border-border bg-background"
+      className="p-4 bg-background"
       style={{ paddingBottom: "calc(1rem + env(safe-area-inset-bottom))" }}
     >
       <div className="max-w-4xl mx-auto">
@@ -105,7 +105,7 @@ export function MessageInput({
             {pendingFiles.map((pf, i) => (
               <div
                 key={i}
-                className="relative group flex items-center gap-2 bg-muted rounded-md border border-border p-2"
+                className="relative group flex items-center gap-2 bg-muted rounded-xl p-2"
               >
                 {pf.previewUrl ? (
                   <img
@@ -133,7 +133,7 @@ export function MessageInput({
           </div>
         )}
 
-        <div className="flex gap-2 items-end bg-card rounded-xl border border-card-border p-3">
+        <div className="flex gap-2 items-end bg-accent rounded-3xl p-2.5">
           <input
             type="file"
             ref={fileInputRef}

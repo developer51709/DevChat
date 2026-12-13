@@ -120,7 +120,7 @@ export default function SettingsPage() {
         </div>
 
         {isAdmin && (
-          <Card className="border-primary/50 bg-primary/5">
+          <Card className="bg-muted">
             <CardHeader className="flex flex-row items-center justify-between gap-1 space-y-0 pb-2">
               <div className="space-y-1">
                 <CardTitle className="text-xl">Admin Controls</CardTitle>
@@ -279,7 +279,7 @@ export default function SettingsPage() {
           </CardContent>
         </Card>
 
-        <Card className="border-destructive/50">
+        <Card>
           <CardHeader>
             <CardTitle className="text-destructive">Danger Zone</CardTitle>
             <CardDescription>Permanently delete your account and data</CardDescription>

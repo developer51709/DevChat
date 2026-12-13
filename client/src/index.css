@@ -2,6 +2,18 @@
 @tailwind components;
 @tailwind utilities;
 
+/*
+ * Site typeface, taken from the portfolio (Google Sans Flex, OFL licence).
+ * One variable file covers every weight.
+ */
+@font-face {
+  font-family: "Google Sans Flex";
+  src: url("/google-sans-flex.woff2") format("woff2");
+  font-weight: 400 800;
+  font-style: normal;
+  font-display: swap;
+}
+
 /* LIGHT MODE */
 :root {
   --button-outline: rgba(0,0,0, .10);
@@ -14,25 +26,25 @@
   --elevate-1: rgba(0,0,0, .03);
   --elevate-2: rgba(0,0,0, .08);
 
-  --background: 0 0% 100%;
+  --background: 0 0% 99%;
 
-  --foreground: 220 13% 13%;
+  --foreground: 230 12% 12%;
 
-  --border: 220 13% 91%;
+  --border: 220 10% 90%;
 
-  --card: 210 20% 98%;
+  --card: 0 0% 96.5%;
 
-  --card-foreground: 220 13% 13%;
+  --card-foreground: 230 12% 12%;
 
-  --card-border: 220 13% 94%;
+  --card-border: 220 10% 92%;
 
-  --sidebar: 0 0% 96%;
+  --sidebar: 0 0% 97%;
 
   --sidebar-foreground: 220 13% 13%;
 
   --sidebar-border: 220 13% 88%;
 
-  --sidebar-primary: 235 86% 65%;
+  --sidebar-primary: 224 100% 65%;
 
   --sidebar-primary-foreground: 0 0% 100%;
 
@@ -40,15 +52,15 @@
 
   --sidebar-accent-foreground: 220 13% 13%;
 
-  --sidebar-ring: 235 86% 65%;
+  --sidebar-ring: 224 100% 65%;
 
-  --popover: 0 0% 94%;
+  --popover: 0 0% 100%;
 
-  --popover-foreground: 220 13% 13%;
+  --popover-foreground: 230 12% 12%;
 
-  --popover-border: 220 13% 86%;
+  --popover-border: 220 10% 90%;
 
-  --primary: 235 86% 65%;
+  --primary: 224 100% 65%;
 
   --primary-foreground: 0 0% 100%;
 
@@ -56,9 +68,9 @@
 
   --secondary-foreground: 220 13% 13%;
 
-  --muted: 220 8% 92%;
+  --muted: 220 10% 94%;
 
-  --muted-foreground: 215 20% 40%;
+  --muted-foreground: 230 8% 42%;
 
   --accent: 220 10% 90%;
 
@@ -69,14 +81,14 @@
   --destructive-foreground: 0 0% 100%;
 
   --input: 220 13% 75%;
-  --ring: 235 86% 65%;
+  --ring: 224 100% 65%;
   --chart-1: 235 86% 65%;
   --chart-2: 142 71% 45%;
   --chart-3: 38 92% 50%;
   --chart-4: 0 84% 60%;
   --chart-5: 280 65% 60%;
 
-  --font-sans: Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", system-ui, sans-serif;
+  --font-sans: "Google Sans Flex", Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", system-ui, sans-serif;
   --font-serif: Georgia, serif;
   --font-mono: "JetBrains Mono", "Fira Code", Menlo, monospace;
   --radius: .75rem; /* 12px */
@@ -132,62 +144,62 @@
   --elevate-1: rgba(255,255,255, .04);
   --elevate-2: rgba(255,255,255, .09);
 
-  --background: 220 13% 13%;
+  --background: 240 11% 7%;
 
-  --foreground: 210 20% 98%;
+  --foreground: 240 6% 92%;
 
-  --border: 220 13% 28%;
+  --border: 240 8% 19%;
 
-  --card: 220 13% 18%;
+  --card: 236 12% 10%;
 
-  --card-foreground: 210 20% 98%;
+  --card-foreground: 255 12% 91%;
 
-  --card-border: 220 13% 23%;
+  --card-border: 236 12% 10%;
 
-  --sidebar: 220 13% 15%;
+  --sidebar: 240 9% 8%;
 
-  --sidebar-foreground: 210 20% 98%;
+  --sidebar-foreground: 240 6% 92%;
 
-  --sidebar-border: 220 13% 20%;
+  --sidebar-border: 240 9% 8%;
 
-  --sidebar-primary: 235 86% 65%;
+  --sidebar-primary: 224 100% 65%;
 
   --sidebar-primary-foreground: 0 0% 100%;
 
-  --sidebar-accent: 220 13% 20%;
+  --sidebar-accent: 233 12% 14%;
 
   --sidebar-accent-foreground: 210 20% 98%;
 
-  --sidebar-ring: 235 86% 65%;
+  --sidebar-ring: 224 100% 65%;
 
-  --popover: 220 13% 23%;
+  --popover: 236 12% 10%;
 
-  --popover-foreground: 210 20% 98%;
+  --popover-foreground: 240 6% 92%;
 
-  --popover-border: 220 13% 28%;
+  --popover-border: 236 12% 10%;
 
-  --primary: 235 86% 65%;
+  --primary: 224 100% 65%;
 
   --primary-foreground: 0 0% 100%;
 
-  --secondary: 220 13% 28%;
+  --secondary: 236 9% 12.5%;
 
-  --secondary-foreground: 210 20% 98%;
+  --secondary-foreground: 240 6% 92%;
 
-  --muted: 220 10% 25%;
+  --muted: 236 9% 12.5%;
 
-  --muted-foreground: 215 20% 65%;
+  --muted-foreground: 240 5% 60%;
 
-  --accent: 220 8% 26%;
+  --accent: 233 12% 14%;
 
-  --accent-foreground: 210 20% 98%;
+  --accent-foreground: 240 6% 92%;
 
   --destructive: 0 84% 60%;
 
   --destructive-foreground: 0 0% 100%;
 
-  --input: 220 13% 45%;
-  --ring: 235 86% 65%;
+  --input: 233 12% 14%;
+  --ring: 224 100% 65%;
   --chart-1: 235 86% 70%;
   --chart-2: 142 71% 55%;
   --chart-3: 38 92% 60%;
@@ -253,6 +265,22 @@
 .app-shell {
   height: 100vh;
   height: 100dvh;
+}
+
+
+/*
+ * Respect the system "reduce motion" setting for CSS animations too, such as
+ * the dropdown, dialog and tab animations.
+ */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
 }
 
 /**

@@ -26,7 +26,7 @@ export function UserProfile({ user, messageCount = 0, onLogout, onStartDM }: Use
 
   return (
     <div
-      className="p-4 border-t border-card-border bg-card"
+      className="p-4 bg-card"
       style={{ paddingBottom: "calc(1rem + env(safe-area-inset-bottom))" }}
     >
       <DropdownMenu>

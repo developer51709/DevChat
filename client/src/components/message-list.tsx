@@ -18,10 +18,13 @@ import {
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 import { useAuth } from "@/hooks/use-auth";
+import { motion, useReducedMotion } from "motion/react";
 
 interface MessageListProps {
   messages: MessageWithUser[];
   isLoading: boolean;
+  /** Identifies the open channel or DM. A change resets the animation baseline. */
+  listKey?: string;
   currentUserId: string;
   onStartDM?: (userId: string) => void;
   onReport?: (messageId: string) => void;
@@ -43,7 +46,7 @@ function AttachmentDisplay({ url, name }: { url: string; name?: string }) {
         <img
           src={url}
           alt={filename}
-          className="max-w-xs max-h-64 rounded-md object-cover border border-border hover:opacity-90 transition-opacity"
+          className="max-w-xs max-h-64 rounded-xl object-cover hover:opacity-90 transition-opacity"
         />
       </a>
     );
@@ -53,7 +56,7 @@ function AttachmentDisplay({ url, name }: { url: string; name?: string }) {
       href={url}
       target="_blank"
       rel="noopener noreferrer"
-      className="inline-flex items-center gap-2 mt-2 px-3 py-2 rounded-md bg-muted border border-border text-sm text-foreground hover:bg-muted/80 transition-colors"
+      className="inline-flex items-center gap-2 mt-2 px-3 py-2 rounded-[10px] bg-muted text-sm text-foreground hover:bg-accent transition-colors"
       download
     >
       <FileText className="h-4 w-4 text-muted-foreground flex-shrink-0" />
@@ -66,6 +69,7 @@ function AttachmentDisplay({ url, name }: { url: string; name?: string }) {
 export function MessageList({
   messages,
   isLoading,
+  listKey = "default",
   currentUserId,
   onStartDM,
   onReport,
@@ -82,6 +86,24 @@ export function MessageList({
   const [reportMessageId, setReportMessageId] = useState<string | null>(null);
   const [reportReason, setReportReason] = useState("");
   const [isReportDialogOpen, setIsReportDialogOpen] = useState(false);
+
+  // Only messages that arrive after the first render of this list animate.
+  // A channel switch resets the baseline, so old history does not animate.
+  const prefersReducedMotion = useReducedMotion();
+  const previousIdsRef = useRef<Set<string> | null>(null);
+  const listKeyRef = useRef<string | null>(null);
+  const hasDataRef = useRef(false);
+
+  if (listKeyRef.current !== listKey) {
+    listKeyRef.current = listKey;
+    previousIdsRef.current = null;
+    hasDataRef.current = false;
+  }
+
+  const isNewMessage = (id: string) =>
+    !prefersReducedMotion &&
+    previousIdsRef.current !== null &&
+    !previousIdsRef.current.has(id);
 
   const { user: currentUser } = useAuth() as { user: any | null };
   const isStaff = currentUser?.role === "admin" || currentUser?.role === "moderator";
@@ -165,6 +187,14 @@ export function MessageList({
   });
 
   useEffect(() => {
+    const ids = new Set(messages.map((message) => message.id));
+    if (!hasDataRef.current && messages.length > 0) {
+      hasDataRef.current = true;
+    }
+    previousIdsRef.current = ids;
+  }, [messages, listKey]);
+
+  useEffect(() => {
     if (messages.length > prevMessagesLengthRef.current) {
       scrollRef.current?.scrollIntoView({ behavior: "smooth" });
     }
@@ -193,7 +223,7 @@ export function MessageList({
 
   return (
     <ScrollArea className="flex-1">
-      <div className="p-4 space-y-4 max-w-4xl mx-auto">
+      <div className="p-4 space-y-1 max-w-4xl mx-auto">
         {messages.map((message, index) => {
           const showAvatar =
             index === 0 || messages[index - 1].userId !== message.userId;
@@ -204,9 +234,12 @@ export function MessageList({
           try { reactions = JSON.parse(message.reactions || "[]"); } catch {}
 
           return (
-            <div
+            <motion.div
               key={message.id}
-              className={`group flex gap-3 hover:bg-accent/50 rounded-md p-3 transition-colors ${
+              initial={isNewMessage(message.id) ? { opacity: 0, y: 6 } : false}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: 0.18, ease: "easeOut" }}
+              className={`group flex gap-3 hover:bg-accent/50 rounded-lg px-3 py-2 transition-colors ${
                 showAvatar ? "mt-4" : "mt-1"
               }`}
               data-testid={`message-${message.id}`}
@@ -266,7 +299,7 @@ export function MessageList({
                   <div className="flex flex-col gap-2 mt-1">
                     <textarea
                       autoFocus
-                      className="w-full bg-background border border-border rounded-md p-2 text-base resize-none focus:outline-none focus:ring-1 focus:ring-primary"
+                      className="w-full bg-input rounded-xl p-2.5 text-base resize-none focus:outline-none focus:ring-2 focus:ring-primary focus:ring-inset"
                       value={editContent}
                       onChange={(e) => setEditContent(e.target.value)}
                       onKeyDown={(e) => {
@@ -446,7 +479,7 @@ export function MessageList({
                   )}
                 </div>
               )}
-            </div>
+            </motion.div>
           );
         })}
         <div ref={scrollRef} />
@@ -454,10 +487,10 @@ export function MessageList({
 
       {isReportDialogOpen && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50">
-          <div className="bg-[#313338] p-6 rounded-lg border border-[#1f2124] w-full max-w-md shadow-xl">
-            <h2 className="text-xl font-bold text-white mb-4">Report Message</h2>
+          <div className="bg-card p-6 rounded-3xl w-full max-w-md shadow-[0_24px_60px_rgba(0,0,0,0.45)]">
+            <h2 className="text-xl font-bold text-foreground mb-4">Report Message</h2>
             <textarea
-              className="w-full bg-[#1e1f22] border border-[#1f2124] rounded-md p-3 text-white mb-4 focus:outline-none focus:ring-1 focus:ring-primary"
+              className="w-full bg-input rounded-xl p-3 text-foreground mb-4 focus:outline-none focus:ring-2 focus:ring-primary focus:ring-inset"
               placeholder="Why are you reporting this message?"
               value={reportReason}
               onChange={(e) => setReportReason(e.target.value)}

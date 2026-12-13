@@ -1,4 +1,4 @@
-import { useState, useEffect, useCallback } from "react";
+import { useState, useEffect, useCallback, useRef } from "react";
 import { useQuery, useMutation } from "@tanstack/react-query";
 import { useAuth } from "@/hooks/use-auth";
 import { useWebSocket } from "@/hooks/use-websocket";
@@ -24,6 +24,8 @@ import {
 } from "@/components/ui/dropdown-menu";
 import { Link } from "wouter";
 import { branding } from "@/lib/branding";
+import { AnimatePresence, motion, useReducedMotion } from "motion/react";
+import { useIsMobile } from "@/hooks/use-mobile";
 import {
   type ChannelWithCreator,
   type MessageWithUser,
@@ -44,6 +46,17 @@ export default function HomePage() {
   const [isDeleteChannelOpen, setIsDeleteChannelOpen] = useState(false);
   const [selectedChannel, setSelectedChannel] = useState<ChannelWithCreator | null>(null);
   const [isSidebarOpen, setIsSidebarOpen] = useState(false);
+  const isMobile = useIsMobile();
+  const prefersReducedMotion = useReducedMotion();
+  const sidebarRef = useRef<HTMLDivElement>(null);
+
+  // Keep the closed mobile drawer out of the tab order and the screen reader.
+  useEffect(() => {
+    const drawer = sidebarRef.current;
+    if (!drawer) return;
+    if (isMobile && !isSidebarOpen) drawer.setAttribute("inert", "");
+    else drawer.removeAttribute("inert");
+  }, [isMobile, isSidebarOpen]);
 
   const isAdmin = user?.role === "admin";
 
@@ -255,18 +268,34 @@ export default function HomePage() {
 
   return (
     <div className="app-shell flex bg-background overflow-hidden relative">
-      {/* Mobile Sidebar Overlay */}
-      {isSidebarOpen && (
-        <div 
-          className="fixed inset-0 bg-black/50 z-40 lg:hidden" 
-          onClick={() => setIsSidebarOpen(false)}
-        />
-      )}
+      {/* Mobile sidebar: backdrop fades, drawer slides in with a spring */}
+      <AnimatePresence>
+        {isSidebarOpen && (
+          <motion.div
+            key="sidebar-backdrop"
+            className="fixed inset-0 z-40 bg-black/50 lg:hidden"
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+            transition={prefersReducedMotion ? { duration: 0 } : { duration: 0.2 }}
+            onClick={() => setIsSidebarOpen(false)}
+          />
+        )}
+      </AnimatePresence>
 
-      <div className={`
-        fixed inset-y-0 left-0 w-72 max-w-[85vw] bg-[#2b2d31] border-r border-border z-50 transform transition-transform duration-300 lg:relative lg:translate-x-0
-        ${isSidebarOpen ? "translate-x-0 visible" : "-translate-x-full invisible"} lg:visible
-      `}>
+      <motion.div
+        ref={sidebarRef}
+        className="fixed inset-y-0 left-0 z-50 w-72 max-w-[85vw] bg-card lg:relative"
+        initial={false}
+        animate={{ x: isSidebarOpen || !isMobile ? 0 : "-100%" }}
+        transition={
+          prefersReducedMotion
+            ? { duration: 0 }
+            : { type: "spring", stiffness: 380, damping: 34, mass: 0.7 }
+        }
+        style={{ pointerEvents: isMobile && !isSidebarOpen ? "none" : undefined }}
+        aria-hidden={isMobile && !isSidebarOpen}
+      >
           <div className="h-full flex flex-col">
             <div className="flex-1 overflow-hidden">
               <Sidebar
@@ -293,35 +322,35 @@ export default function HomePage() {
               />
             )}
           </div>
-      </div>
+      </motion.div>
 
-      <div className="flex-1 flex flex-col min-w-0 bg-[#313338]">
+      <div className="flex-1 flex flex-col min-w-0 bg-background">
         <header
-          className="min-h-14 flex-shrink-0 border-b border-[#1f2124] px-3 sm:px-4 py-2 flex items-center justify-between gap-2 bg-[#313338] shadow-sm"
+          className="min-h-14 flex-shrink-0 px-3 sm:px-4 py-2 flex items-center justify-between gap-2 bg-background"
           style={{ paddingTop: "calc(0.5rem + env(safe-area-inset-top))" }}
         >
           <div className="flex items-center gap-1 min-w-0">
             <Button
               variant="ghost"
               size="icon"
-              className="lg:hidden text-[#949ba4] hover:text-white"
+              className="lg:hidden text-muted-foreground hover:text-foreground"
               onClick={() => setIsSidebarOpen(true)}
               aria-label="Open navigation"
             >
               <Menu className="h-6 w-6" />
             </Button>
             {viewMode === "channel" && activeChannel ? (
-              <h1 className="text-base font-semibold text-white truncate"># {activeChannel.name}</h1>
+              <h1 className="text-base font-semibold text-foreground truncate"># {activeChannel.name}</h1>
             ) : viewMode === "dm" && activeDMUser ? (
-              <h1 className="text-base font-semibold text-white truncate">@ {activeDMUser.displayName || activeDMUser.username}</h1>
+              <h1 className="text-base font-semibold text-foreground truncate">@ {activeDMUser.displayName || activeDMUser.username}</h1>
             ) : (
-              <h1 className="text-base font-semibold text-white truncate">{branding.appName}</h1>
+              <h1 className="text-base font-semibold text-foreground truncate">{branding.appName}</h1>
             )}
           </div>
           <div className="flex items-center gap-1 flex-shrink-0">
             {isAdmin && (
               <Link href="/admin">
-                <Button variant="ghost" size="sm" className="hidden sm:inline-flex gap-2 text-[#949ba4] hover:text-white">
+                <Button variant="ghost" size="sm" className="hidden sm:inline-flex gap-2 text-muted-foreground hover:text-foreground">
                   <Shield className="h-4 w-4" /> Admin
                 </Button>
               </Link>
@@ -377,6 +406,7 @@ export default function HomePage() {
                 <MessageList 
                   messages={channelMessages} 
                   isLoading={messagesLoading} 
+                  listKey={`channel:${activeChannelId}`}
                   currentUserId={user?.id || ""} 
                   onStartDM={handleDMSelect}
                   isAdmin={isAdmin}
@@ -417,6 +447,7 @@ export default function HomePage() {
                     userId: dm.senderId
                   })) as any} 
                   isLoading={dmsLoading} 
+                  listKey={`dm:${activeDMUserId}`}
                   currentUserId={user?.id || ""} 
                   onStartDM={handleDMSelect}
                 />
@@ -428,7 +459,7 @@ export default function HomePage() {
               </>
           ) : (
             <div className="flex-1 flex items-center justify-center p-4">
-              <p className="text-[#949ba4]">Select a channel or message to get started</p>
+              <p className="text-muted-foreground">Select a channel or message to get started</p>
             </div>
           )}
         </main>

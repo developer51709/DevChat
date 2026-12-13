@@ -25,8 +25,8 @@ export function ChannelList({
   isAdmin,
 }: ChannelListProps) {
   return (
-    <div className="flex flex-col h-full bg-card border-r border-card-border">
-      <div className="p-4 border-b border-card-border">
+    <div className="flex flex-col h-full bg-card">
+      <div className="p-4">
         <h2 className="text-lg font-semibold text-foreground mb-3">Channels</h2>
         {isAdmin && (
           <Button
@@ -71,7 +71,7 @@ export function ChannelList({
                 <div
                   key={channel.id}
                   className={`
-                    group flex items-center gap-2 px-3 py-2 rounded-md
+                    group flex items-center gap-2 px-3 py-2 rounded-[10px]
                     transition-colors duration-150
                     ${
                       isActive

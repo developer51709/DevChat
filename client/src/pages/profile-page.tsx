@@ -76,7 +76,7 @@ export default function ProfilePage() {
               </p>
             </div>
 
-            <div className="flex flex-wrap gap-6 pt-4 border-t border-border/50">
+            <div className="flex flex-wrap gap-6 pt-4">
               <div className="flex items-center gap-2 text-sm text-muted-foreground">
                 <Calendar className="h-4 w-4" />
                 <span>Joined {format(new Date(user.createdAt), "MMMM yyyy")}</span>

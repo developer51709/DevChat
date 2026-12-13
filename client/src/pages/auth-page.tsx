@@ -1,21 +1,60 @@
 import { useState, useEffect } from "react";
+import { motion, useReducedMotion } from "motion/react";
 import { useAuth } from "@/hooks/use-auth";
 import { useLocation } from "wouter";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
-import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import { Hash, MessageSquare, Users } from "lucide-react";
+import { Card, CardContent } from "@/components/ui/card";
+import { Hash } from "lucide-react";
 import { branding } from "@/lib/branding";
+
+type AuthMode = "login" | "register";
+
+const MODES: { value: AuthMode; label: string }[] = [
+  { value: "login", label: "Login" },
+  { value: "register", label: "Register" },
+];
+
+/*
+ * Two layers of text sit in the same grid cell, one on top of the other. Only
+ * the text fades and blurs between modes, so nothing moves and no box changes
+ * size.
+ */
+function CrossFadeText({
+  active,
+  duration,
+  className,
+  children,
+}: {
+  active: boolean;
+  duration: number;
+  className?: string;
+  children: React.ReactNode;
+}) {
+  return (
+    <motion.span
+      aria-hidden={!active}
+      animate={{
+        opacity: active ? 1 : 0,
+        filter: active ? "blur(0px)" : "blur(6px)",
+      }}
+      transition={{ duration }}
+      style={{ pointerEvents: active ? "auto" : "none" }}
+      className={`col-start-1 row-start-1 ${className ?? ""}`}
+    >
+      {children}
+    </motion.span>
+  );
+}
 
 export default function AuthPage() {
   const { user, loginMutation, registerMutation } = useAuth();
   const [, setLocation] = useLocation();
-  const [loginUsername, setLoginUsername] = useState("");
-  const [loginPassword, setLoginPassword] = useState("");
-  const [registerUsername, setRegisterUsername] = useState("");
-  const [registerPassword, setRegisterPassword] = useState("");
+  const prefersReducedMotion = useReducedMotion();
+  const [mode, setMode] = useState<AuthMode>("login");
+  const [username, setUsername] = useState("");
+  const [password, setPassword] = useState("");
 
   useEffect(() => {
     if (user) {
@@ -23,204 +62,197 @@ export default function AuthPage() {
     }
   }, [user, setLocation]);
 
-  const handleLogin = (e: React.FormEvent) => {
-    e.preventDefault();
-    loginMutation.mutate({
-      username: loginUsername,
-      password: loginPassword,
-    });
-  };
+  const isLogin = mode === "login";
+  const isPending = loginMutation.isPending || registerMutation.isPending;
+  const fadeDuration = prefersReducedMotion ? 0 : 0.3;
 
-  const handleRegister = (e: React.FormEvent) => {
+  const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
-    registerMutation.mutate({
-      username: registerUsername,
-      password: registerPassword,
-    });
+    if (isLogin) {
+      loginMutation.mutate({ username, password });
+    } else {
+      registerMutation.mutate({ username, password });
+    }
   };
 
   return (
-    <div className="min-h-screen grid lg:grid-cols-2">
-      {/* Left side - Auth forms */}
-      <div className="flex items-center justify-center p-4 sm:p-8 bg-background">
-        <div className="w-full max-w-md space-y-8">
-          <div className="text-center">
-            <div className="inline-flex items-center justify-center w-12 h-12 bg-primary/20 rounded-lg mb-4">
-              <Hash className="h-6 w-6 text-primary" />
-            </div>
-            <h1 className="text-2xl font-bold text-foreground">
-              {branding.appName}
-            </h1>
-            <p className="text-muted-foreground mt-2">{branding.tagline}</p>
+    <div className="min-h-screen bg-background flex items-center justify-center p-4 sm:p-6">
+      <div className="w-full max-w-md space-y-6">
+        <div className="space-y-3 text-center">
+          <div className="mx-auto inline-flex h-12 w-12 items-center justify-center rounded-2xl bg-card">
+            <Hash className="h-6 w-6 text-primary" />
           </div>
-
-          <Tabs defaultValue="login" className="w-full">
-            <TabsList className="grid w-full grid-cols-2">
-              <TabsTrigger value="login" data-testid="tab-login">Login</TabsTrigger>
-              <TabsTrigger value="register" data-testid="tab-register">Register</TabsTrigger>
-            </TabsList>
-
-            <TabsContent value="login">
-              <Card>
-                <CardHeader>
-                  <CardTitle>Sign in</CardTitle>
-                  <CardDescription>
-                    Enter your credentials to access your account
-                  </CardDescription>
-                </CardHeader>
-                <CardContent>
-                  <form onSubmit={handleLogin} className="space-y-4">
-                    <div className="space-y-2">
-                      <Label htmlFor="login-username">Username</Label>
-                      <Input
-                        id="login-username"
-                        type="text"
-                        placeholder="Enter your username"
-                        value={loginUsername}
-                        onChange={(e) => setLoginUsername(e.target.value)}
-                        disabled={loginMutation.isPending}
-                        data-testid="input-login-username"
-                      />
-                    </div>
-                    <div className="space-y-2">
-                      <Label htmlFor="login-password">Password</Label>
-                      <Input
-                        id="login-password"
-                        type="password"
-                        placeholder="Enter your password"
-                        value={loginPassword}
-                        onChange={(e) => setLoginPassword(e.target.value)}
-                        disabled={loginMutation.isPending}
-                        data-testid="input-login-password"
-                      />
-                    </div>
-                    <Button
-                      type="submit"
-                      className="w-full"
-                      disabled={
-                        !loginUsername || !loginPassword || loginMutation.isPending
-                      }
-                      data-testid="button-login"
-                    >
-                      {loginMutation.isPending ? "Signing in..." : "Sign in"}
-                    </Button>
-                  </form>
-                </CardContent>
-              </Card>
-            </TabsContent>
-
-            <TabsContent value="register">
-              <Card>
-                <CardHeader>
-                  <CardTitle>Create account</CardTitle>
-                  <CardDescription>
-                    Register a new account to get started
-                  </CardDescription>
-                </CardHeader>
-                <CardContent>
-                  <form onSubmit={handleRegister} className="space-y-4">
-                    <div className="space-y-2">
-                      <Label htmlFor="register-username">Username</Label>
-                      <Input
-                        id="register-username"
-                        type="text"
-                        placeholder="Choose a username"
-                        value={registerUsername}
-                        onChange={(e) => setRegisterUsername(e.target.value)}
-                        disabled={registerMutation.isPending}
-                        data-testid="input-register-username"
-                      />
-                    </div>
-                    <div className="space-y-2">
-                      <Label htmlFor="register-password">Password</Label>
-                      <Input
-                        id="register-password"
-                        type="password"
-                        placeholder="Create a password"
-                        value={registerPassword}
-                        onChange={(e) => setRegisterPassword(e.target.value)}
-                        disabled={registerMutation.isPending}
-                        data-testid="input-register-password"
-                      />
-                    </div>
-                    <Button
-                      type="submit"
-                      className="w-full"
-                      disabled={
-                        !registerUsername ||
-                        !registerPassword ||
-                        registerMutation.isPending
-                      }
-                      data-testid="button-register"
-                    >
-                      {registerMutation.isPending
-                        ? "Creating account..."
-                        : "Create account"}
-                    </Button>
-                  </form>
-                </CardContent>
-              </Card>
-            </TabsContent>
-          </Tabs>
-        </div>
-      </div>
-
-      {/* Right side - Hero section */}
-      <div className="hidden lg:flex items-center justify-center p-8 bg-card">
-        <div className="max-w-md space-y-8">
           <div>
-            <h2 className="text-3xl font-bold text-foreground mb-4">
-              Built for developers
-            </h2>
-            <p className="text-lg text-muted-foreground">
-              A modern messaging platform designed specifically for development teams.
-            </p>
-          </div>
-
-          <div className="space-y-6">
-            <div className="flex gap-4">
-              <div className="flex-shrink-0 w-12 h-12 bg-primary/10 rounded-lg flex items-center justify-center">
-                <MessageSquare className="h-6 w-6 text-primary" />
-              </div>
-              <div>
-                <h3 className="font-semibold text-foreground mb-1">
-                  Real-time messaging
-                </h3>
-                <p className="text-sm text-muted-foreground">
-                  Instant communication with your team members across multiple channels
-                </p>
-              </div>
-            </div>
-
-            <div className="flex gap-4">
-              <div className="flex-shrink-0 w-12 h-12 bg-primary/10 rounded-lg flex items-center justify-center">
-                <Hash className="h-6 w-6 text-primary" />
-              </div>
-              <div>
-                <h3 className="font-semibold text-foreground mb-1">
-                  Organized channels
-                </h3>
-                <p className="text-sm text-muted-foreground">
-                  Create dedicated channels for different projects and topics
-                </p>
-              </div>
-            </div>
-
-            <div className="flex gap-4">
-              <div className="flex-shrink-0 w-12 h-12 bg-primary/10 rounded-lg flex items-center justify-center">
-                <Users className="h-6 w-6 text-primary" />
-              </div>
-              <div>
-                <h3 className="font-semibold text-foreground mb-1">
-                  Team collaboration
-                </h3>
-                <p className="text-sm text-muted-foreground">
-                  Work together seamlessly with presence indicators and message history
-                </p>
-              </div>
-            </div>
+            <h1 className="text-2xl font-semibold tracking-tight">{branding.appName}</h1>
+            <p className="mt-1 text-sm text-muted-foreground">{branding.tagline}</p>
           </div>
         </div>
+
+        <Card>
+          <CardContent className="p-5 sm:p-6">
+            {/* Sliding pill switch. The active pill moves between the two tabs. */}
+            <div
+              role="tablist"
+              aria-label="Sign in or create an account"
+              className="relative mb-6 grid grid-cols-2 rounded-full bg-background p-1"
+            >
+              {MODES.map((item) => {
+                const active = mode === item.value;
+                return (
+                  <button
+                    key={item.value}
+                    type="button"
+                    role="tab"
+                    aria-selected={active}
+                    data-testid={item.value === "login" ? "tab-login" : "tab-register"}
+                    onClick={() => setMode(item.value)}
+                    className={`relative flex h-8 items-center justify-center rounded-full text-sm font-medium transition-colors duration-200 ${
+                      active
+                        ? "text-primary-foreground"
+                        : "text-muted-foreground hover:text-foreground"
+                    }`}
+                  >
+                    {active && (
+                      <motion.span
+                        layoutId="auth-mode-pill"
+                        className="absolute inset-0 rounded-full bg-primary"
+                        transition={
+                          prefersReducedMotion
+                            ? { duration: 0 }
+                            : { type: "spring", stiffness: 420, damping: 38 }
+                        }
+                      />
+                    )}
+                    <span className="relative z-10">{item.label}</span>
+                  </button>
+                );
+              })}
+            </div>
+
+            <form onSubmit={handleSubmit} className="space-y-5">
+              {/* Heading: both texts share one cell, so the block never resizes. */}
+              <div className="grid">
+                <CrossFadeText active={isLogin} duration={fadeDuration} className="space-y-1">
+                  <h2 className="text-lg font-medium">Welcome back</h2>
+                  <p className="text-sm text-muted-foreground">
+                    Sign in to continue to your channels.
+                  </p>
+                </CrossFadeText>
+                <CrossFadeText active={!isLogin} duration={fadeDuration} className="space-y-1">
+                  <h2 className="text-lg font-medium">Create an account</h2>
+                  <p className="text-sm text-muted-foreground">
+                    Pick a name and join the conversation.
+                  </p>
+                </CrossFadeText>
+              </div>
+
+              {/* The boxes stay still. Only the hint text inside them fades. */}
+              <div className="space-y-4">
+                <div className="space-y-2">
+                  <Label htmlFor="auth-username">Username</Label>
+                  <div className="relative">
+                    <Input
+                      id="auth-username"
+                      type="text"
+                      autoComplete="username"
+                      placeholder=""
+                      value={username}
+                      onChange={(e) => setUsername(e.target.value)}
+                      disabled={isPending}
+                      data-testid={isLogin ? "input-login-username" : "input-register-username"}
+                    />
+                    {!username && (
+                      <span
+                        aria-hidden="true"
+                        className={`pointer-events-none absolute inset-y-0 left-3.5 flex items-center text-sm text-muted-foreground/60 ${
+                          isPending ? "opacity-50" : ""
+                        }`}
+                      >
+                        <span className="grid">
+                          <CrossFadeText
+                            active={isLogin}
+                            duration={fadeDuration}
+                            className="whitespace-nowrap"
+                          >
+                            Enter your username
+                          </CrossFadeText>
+                          <CrossFadeText
+                            active={!isLogin}
+                            duration={fadeDuration}
+                            className="whitespace-nowrap"
+                          >
+                            Choose a username
+                          </CrossFadeText>
+                        </span>
+                      </span>
+                    )}
+                  </div>
+                </div>
+                <div className="space-y-2">
+                  <Label htmlFor="auth-password">Password</Label>
+                  <div className="relative">
+                    <Input
+                      id="auth-password"
+                      type="password"
+                      autoComplete={isLogin ? "current-password" : "new-password"}
+                      placeholder=""
+                      value={password}
+                      onChange={(e) => setPassword(e.target.value)}
+                      disabled={isPending}
+                      data-testid={isLogin ? "input-login-password" : "input-register-password"}
+                    />
+                    {!password && (
+                      <span
+                        aria-hidden="true"
+                        className={`pointer-events-none absolute inset-y-0 left-3.5 flex items-center text-sm text-muted-foreground/60 ${
+                          isPending ? "opacity-50" : ""
+                        }`}
+                      >
+                        <span className="grid">
+                          <CrossFadeText
+                            active={isLogin}
+                            duration={fadeDuration}
+                            className="whitespace-nowrap"
+                          >
+                            Enter your password
+                          </CrossFadeText>
+                          <CrossFadeText
+                            active={!isLogin}
+                            duration={fadeDuration}
+                            className="whitespace-nowrap"
+                          >
+                            Create a password
+                          </CrossFadeText>
+                        </span>
+                      </span>
+                    )}
+                  </div>
+                </div>
+              </div>
+
+              <Button
+                type="submit"
+                className="w-full"
+                disabled={!username || !password || isPending}
+                data-testid={isLogin ? "button-login" : "button-register"}
+              >
+                {/* The button keeps its size; only its label fades. */}
+                <span className="grid place-items-center">
+                  <CrossFadeText active={isLogin} duration={fadeDuration} className="whitespace-nowrap">
+                    {loginMutation.isPending ? "Signing in..." : "Sign in"}
+                  </CrossFadeText>
+                  <CrossFadeText active={!isLogin} duration={fadeDuration} className="whitespace-nowrap">
+                    {registerMutation.isPending ? "Creating account..." : "Create account"}
+                  </CrossFadeText>
+                </span>
+              </Button>
+            </form>
+          </CardContent>
+        </Card>
+
+        <p className="text-center text-xs text-muted-foreground">
+          {branding.description}
+        </p>
       </div>
     </div>
   );
