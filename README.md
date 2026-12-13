@@ -4,7 +4,7 @@
 ---
 
 ## Introduction
-A lightweight, modern chat application built with TypeScript, Vite, Tailwind CSS, and a clean client/server architecture. Originally created on Replit as a learning project, DevChat has grown into a flexible foundation for real‑time messaging features, user accounts, and more.
+A lightweight, modern chat application built with TypeScript, Vite, Tailwind CSS, and a clean client/server architecture. DevChat is a flexible foundation for real-time messaging features, user accounts, and more.
 
 This repository is structured for clarity, scalability, and ease of development — making it a great starting point for future enhancements.
 
@@ -21,7 +21,7 @@ Modern tech stack using TypeScript across the entire project
 
 - **Vite** for fast development and bundling
 
-Designed to run smoothly on Replit or any Node.js  environment
+Designed to run on any Node.js environment
 
 ---
 
@@ -39,8 +39,6 @@ DevChat/
 ├── vite.config.ts
 ├── drizzle.config.ts
 │
-├── .replit          # Replit environment configuration
-├── replit.md        # Replit-specific notes
 ├── design_guidelines.md
 └── README.md
 ```
@@ -54,8 +52,6 @@ DevChat/
 - Node.js  (v18+ recommended)
 
 - npm or pnpm
-
-- (Optional) A Replit account if running in the cloud
 
 ### Installation
 
@@ -91,7 +87,6 @@ This will run both the client and server (depending on your setup) or start the 
 | Backend | TypeScript, Node.js|
 | Database | Drizzle ORM (SQL dialect depends on your config)|
 | Shared | Type-safe models & utilities|
-| Deployment | Replit (optional)|
 
 ---
 
