@@ -242,6 +242,19 @@
   }
 }
 
+/*
+ * Full-height app shell.
+ *
+ * `100vh` is the height of the screen without the mobile browser bars, so the
+ * top of the app can sit behind the address bar. `100dvh` follows the visible
+ * area, so the header stays on screen. The vh line is the fallback for
+ * browsers that do not support dvh yet.
+ */
+.app-shell {
+  height: 100vh;
+  height: 100dvh;
+}
+
 /**
  * Using the elevate system.
  * Automatic contrast adjustment.

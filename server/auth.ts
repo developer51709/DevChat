@@ -3,6 +3,7 @@ import { scrypt, randomBytes, timingSafeEqual } from "crypto";
 import { promisify } from "util";
 import { storage } from "./storage";
 import { User as SelectUser } from "@shared/schema";
+import { config } from "../config";
 
 declare global {
   namespace Express {
@@ -71,6 +72,11 @@ export function setupAuth(app: Express) {
       const existingUser = await storage.getUserByUsername(username);
       if (existingUser) {
         return res.status(400).json({ error: "Username already exists" });
+      }
+
+      const allUsers = await storage.getAllUsers();
+      if (allUsers.length >= config.features.maxUsers) {
+        return res.status(400).json({ error: "User limit reached" });
       }
 
       const user = await storage.createUser({

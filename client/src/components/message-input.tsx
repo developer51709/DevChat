@@ -95,7 +95,10 @@ export function MessageInput({
   const isSendDisabled = (!message.trim() && pendingFiles.length === 0) || disabled || uploading;
 
   return (
-    <div className="p-4 border-t border-border bg-background">
+    <div
+      className="p-4 border-t border-border bg-background"
+      style={{ paddingBottom: "calc(1rem + env(safe-area-inset-bottom))" }}
+    >
       <div className="max-w-4xl mx-auto">
         {pendingFiles.length > 0 && (
           <div className="flex flex-wrap gap-2 mb-3">

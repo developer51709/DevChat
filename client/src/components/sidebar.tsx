@@ -16,6 +16,7 @@ import {
 } from "@/components/ui/dialog";
 import { ScrollArea } from "@/components/ui/scroll-area";
 import { useToast } from "@/hooks/use-toast";
+import { branding } from "@/lib/branding";
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -54,8 +55,11 @@ export function Sidebar({
 }: SidebarProps) {
   return (
     <div className="flex flex-col h-full bg-[#2b2d31] text-[#949ba4]">
-      <div className="p-4 shadow-sm flex items-center justify-between border-b border-white/5">
-        <h1 className="font-bold text-white truncate">DevChat</h1>
+      <div
+        className="p-4 shadow-sm flex items-center justify-between border-b border-white/5"
+        style={{ paddingTop: "calc(1rem + env(safe-area-inset-top))" }}
+      >
+        <h1 className="font-bold text-white truncate">{branding.appName}</h1>
         <Button
           variant="ghost"
           size="icon"

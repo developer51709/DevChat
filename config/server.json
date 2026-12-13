@@ -1,0 +1,19 @@
+{
+  "port": 5000,
+  "host": "0.0.0.0",
+  "maxUploadMb": 10,
+  "allowedUploadTypes": [
+    "jpeg",
+    "jpg",
+    "png",
+    "gif",
+    "webp",
+    "pdf",
+    "txt",
+    "doc",
+    "docx",
+    "zip",
+    "mp4",
+    "mp3"
+  ]
+}

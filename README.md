@@ -34,6 +34,7 @@ DevChat/
 ├── shared/          # Shared types, utilities, and logic
 │
 ├── server/database/ # Database module: adapters, factory, notes
+├── config/          # App settings: branding, database, server, features
 │
 ├── package.json
 ├── tsconfig.json

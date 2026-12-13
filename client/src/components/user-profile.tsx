@@ -25,7 +25,10 @@ export function UserProfile({ user, messageCount = 0, onLogout, onStartDM }: Use
   const isOwnProfile = currentUser?.id === user.id;
 
   return (
-    <div className="p-4 border-t border-card-border bg-card">
+    <div
+      className="p-4 border-t border-card-border bg-card"
+      style={{ paddingBottom: "calc(1rem + env(safe-area-inset-bottom))" }}
+    >
       <DropdownMenu>
         <DropdownMenuTrigger asChild>
           <Button

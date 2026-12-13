@@ -38,7 +38,7 @@ export class JsonFileDatabase implements DatabaseAdapter {
   private readonly writeQueue = new Map<string, Promise<void>>();
 
   constructor(options: JsonAdapterOptions = {}) {
-    this.directory = options.directory ?? path.join(process.cwd(), "data");
+    this.directory = path.resolve(options.directory ?? "data");
     this.pretty = options.pretty ?? true;
   }
 

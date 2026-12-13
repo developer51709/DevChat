@@ -6,6 +6,7 @@ import { setupAuth, hashPassword, comparePasswords, requireAuth } from "./auth";
 import multer from "multer";
 import path from "path";
 import { existsSync, mkdirSync } from "fs";
+import { config } from "../config";
 
 const uploadsDir = path.join(process.cwd(), "uploads");
 if (!existsSync(uploadsDir)) mkdirSync(uploadsDir, { recursive: true });
@@ -18,9 +19,9 @@ const upload = multer({
       cb(null, `${uniqueSuffix}${path.extname(file.originalname)}`);
     },
   }),
-  limits: { fileSize: 10 * 1024 * 1024 }, // 10MB limit
+  limits: { fileSize: config.server.maxUploadMb * 1024 * 1024 },
   fileFilter: (_req, file, cb) => {
-    const allowed = /jpeg|jpg|png|gif|webp|pdf|txt|doc|docx|zip|mp4|mp3/;
+    const allowed = new RegExp(config.server.allowedUploadTypes.join("|"), "i");
     const ext = path.extname(file.originalname).toLowerCase().replace(".", "");
     if (allowed.test(ext)) cb(null, true);
     else cb(new Error("File type not allowed"));
@@ -37,6 +38,13 @@ import {
   insertBotTokenSchema,
   type MessageWithUser,
 } from "@shared/schema";
+
+function blockWhenUploadsDisabled(_req: Request, res: Response, next: NextFunction) {
+  if (!config.features.fileUploads) {
+    return res.status(403).send("File uploads are disabled");
+  }
+  next();
+}
 
 function requireAdmin(req: Request, res: Response, next: NextFunction) {
   if (!req.user) {
@@ -91,14 +99,14 @@ export async function registerRoutes(app: Express): Promise<Server> {
   setupAuth(app);
 
   // File upload endpoint
-  app.post("/api/upload", requireAuth, upload.single("file"), (req, res) => {
+  app.post("/api/upload", requireAuth, blockWhenUploadsDisabled, upload.single("file"), (req, res) => {
     if (!req.file) return res.status(400).send("No file uploaded");
     const fileUrl = `/uploads/${req.file.filename}`;
     res.json({ url: fileUrl, name: req.file.originalname, size: req.file.size, mimetype: req.file.mimetype });
   });
 
   // Avatar upload endpoint
-  app.post("/api/user/avatar", requireAuth, upload.single("avatar"), async (req, res) => {
+  app.post("/api/user/avatar", requireAuth, blockWhenUploadsDisabled, upload.single("avatar"), async (req, res) => {
     try {
       if (!req.file) return res.status(400).send("No file uploaded");
       const avatarUrl = `/uploads/${req.file.filename}`;

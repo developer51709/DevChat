@@ -23,6 +23,7 @@ import {
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 import { Link } from "wouter";
+import { branding } from "@/lib/branding";
 import {
   type ChannelWithCreator,
   type MessageWithUser,
@@ -253,7 +254,7 @@ export default function HomePage() {
   const activeDMUser = safeConversations.find((u) => u.id === activeDMUserId);
 
   return (
-    <div className="h-screen flex bg-background overflow-hidden relative">
+    <div className="app-shell flex bg-background overflow-hidden relative">
       {/* Mobile Sidebar Overlay */}
       {isSidebarOpen && (
         <div 
@@ -295,7 +296,10 @@ export default function HomePage() {
       </div>
 
       <div className="flex-1 flex flex-col min-w-0 bg-[#313338]">
-        <header className="h-14 flex-shrink-0 border-b border-[#1f2124] px-3 sm:px-4 flex items-center justify-between gap-2 bg-[#313338] shadow-sm">
+        <header
+          className="min-h-14 flex-shrink-0 border-b border-[#1f2124] px-3 sm:px-4 py-2 flex items-center justify-between gap-2 bg-[#313338] shadow-sm"
+          style={{ paddingTop: "calc(0.5rem + env(safe-area-inset-top))" }}
+        >
           <div className="flex items-center gap-1 min-w-0">
             <Button
               variant="ghost"
@@ -311,7 +315,7 @@ export default function HomePage() {
             ) : viewMode === "dm" && activeDMUser ? (
               <h1 className="text-base font-semibold text-white truncate">@ {activeDMUser.displayName || activeDMUser.username}</h1>
             ) : (
-              <h1 className="text-base font-semibold text-white truncate">DevChat</h1>
+              <h1 className="text-base font-semibold text-white truncate">{branding.appName}</h1>
             )}
           </div>
           <div className="flex items-center gap-1 flex-shrink-0">

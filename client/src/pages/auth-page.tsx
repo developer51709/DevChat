@@ -7,6 +7,7 @@ import { Label } from "@/components/ui/label";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Hash, MessageSquare, Users } from "lucide-react";
+import { branding } from "@/lib/branding";
 
 export default function AuthPage() {
   const { user, loginMutation, registerMutation } = useAuth();
@@ -48,11 +49,9 @@ export default function AuthPage() {
               <Hash className="h-6 w-6 text-primary" />
             </div>
             <h1 className="text-2xl font-bold text-foreground">
-              DevChat
+              {branding.appName}
             </h1>
-            <p className="text-muted-foreground mt-2">
-              Real-time team collaboration
-            </p>
+            <p className="text-muted-foreground mt-2">{branding.tagline}</p>
           </div>
 
           <Tabs defaultValue="login" className="w-full">

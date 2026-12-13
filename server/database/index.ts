@@ -6,8 +6,8 @@
  * `DatabaseAdapter` interface and registering it here, without changing the
  * callers.
  */
-import path from "node:path";
 import { JsonFileDatabase } from "./adapters/json";
+import { config as appConfig } from "../../config";
 import type { DatabaseAdapter } from "./types";
 
 export type AdapterFactory = (
@@ -48,12 +48,9 @@ const providers = new Map<string, ProviderDefinition>();
 
 registerDatabaseAdapter(
   "json",
-  (config) =>
+  (settings) =>
     new JsonFileDatabase({
-      directory:
-        config.jsonDir ??
-        process.env.DATABASE_JSON_DIR ??
-        path.join(process.cwd(), "data"),
+      directory: settings.jsonDir ?? appConfig.database.jsonDir,
     }),
   { requiresUrl: false },
 );
@@ -94,13 +91,9 @@ export function providerRequiresDatabaseUrl(provider?: string): boolean {
 
 /** Build a new adapter for the configured provider. */
 export async function createDatabase(
-  config: DatabaseConfig = {},
+  settings: DatabaseConfig = {},
 ): Promise<DatabaseAdapter> {
-  const provider = (
-    config.provider ??
-    process.env.DATABASE_PROVIDER ??
-    "json"
-  )
+  const provider = (settings.provider ?? appConfig.database.provider)
     .trim()
     .toLowerCase();
 
@@ -125,7 +118,7 @@ export async function createDatabase(
     );
   }
 
-  const database = await definition.factory(config);
+  const database = await definition.factory(settings);
   await database.connect();
   return database;
 }
