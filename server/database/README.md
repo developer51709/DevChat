@@ -8,10 +8,13 @@ app code free of database details and makes a backend change a config change.
 
 | Provider | Status | Notes |
 |----------|--------|-------|
-| `json` | Ready | Local JSON files, one file per collection, in `data/` by default. |
-| `postgres` | Planned | The app's current schema and `server/storage.ts` still use PostgreSQL directly. |
+| `json` | Ready, default | Local JSON files, one file per collection, in `data/` by default. |
+| `postgres` | Planned | Needs a PostgreSQL adapter. The app schema is now plain types, so it is not tied to an ORM. |
 | `sqlite` | Planned | Local single-file database, good for Termux and small hosts. |
 | `mongodb` | Planned | Document database, fits the adapter interface well. |
+
+The app storage layer (`server/storage.ts`) uses this module for all reads and
+writes.
 
 The JSON backend stores the whole collection in memory, writes atomically
 (temporary file, then rename) and runs writes to one collection one at a time.
@@ -24,6 +27,16 @@ more than one server process.
 |----------|---------|---------|
 | `DATABASE_PROVIDER` | `json` | Backend to use. |
 | `DATABASE_JSON_DIR` | `./data` | Folder for JSON collection files. |
+| `DATABASE_URL` | none | Connection string. Required only for backends that need one. |
+
+`DATABASE_URL` is required only when the selected backend needs a server
+connection, such as PostgreSQL or MongoDB. The `json` and `sqlite` backends do
+not need it. The check runs when the adapter is created, so an unset URL does
+not stop JSON storage from working.
+
+The app starts with the `json` backend and needs no `DATABASE_URL`. It only
+asks for a connection string when you choose a backend that needs one, such as
+PostgreSQL or MongoDB.
 
 ## Use
 
@@ -54,6 +67,7 @@ on shutdown to flush pending writes.
    - `insert` generates an id when the document has none.
    - `update` and `delete` return `null` or `false` for an unknown id.
 2. Register it in `index.ts` with `registerDatabaseAdapter("<name>", factory)`.
+   Pass `{ requiresUrl: false }` when the backend does not read `DATABASE_URL`.
 3. Read its settings from `DatabaseConfig` and environment variables.
 4. Remove the name from `PLANNED_PROVIDERS` once it works.
 
@@ -70,3 +84,6 @@ Callers keep importing `getDatabase()` and do not change.
 - Large data sets need real queries. A future adapter should translate
   `ListOptions` into the backend's own query language instead of loading all
   documents.
+- `server/storage.ts` keeps auth tokens in memory and joins collections in
+  code. A backend that can join and index should move those checks into
+  queries of its own.

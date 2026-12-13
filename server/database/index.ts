@@ -21,6 +21,20 @@ export interface DatabaseConfig {
   jsonDir?: string;
 }
 
+export interface ProviderOptions {
+  /**
+   * True when the backend reads its connection string from `DATABASE_URL`.
+   * Providers that do not use a server connection, such as JSON files, set
+   * this to false.
+   */
+  requiresUrl?: boolean;
+}
+
+interface ProviderDefinition {
+  factory: AdapterFactory;
+  requiresUrl: boolean;
+}
+
 export type { DatabaseAdapter, Document, DocumentPatch, ListOptions, NewDocument } from "./types";
 
 /** Providers that are planned but not implemented yet. */
@@ -30,7 +44,7 @@ export const PLANNED_PROVIDERS = [
   "mongodb",
 ] as const;
 
-const factories = new Map<string, AdapterFactory>();
+const providers = new Map<string, ProviderDefinition>();
 
 registerDatabaseAdapter(
   "json",
@@ -41,19 +55,41 @@ registerDatabaseAdapter(
         process.env.DATABASE_JSON_DIR ??
         path.join(process.cwd(), "data"),
     }),
+  { requiresUrl: false },
 );
 
 /** Add a backend. Call this once, at startup, before `createDatabase`. */
 export function registerDatabaseAdapter(
   provider: string,
   factory: AdapterFactory,
+  options: ProviderOptions = {},
 ): void {
-  factories.set(provider.trim().toLowerCase(), factory);
+  providers.set(providerKey(provider), {
+    factory,
+    requiresUrl: options.requiresUrl ?? true,
+  });
 }
 
 /** Names of the backends that are ready to use. */
 export function listDatabaseProviders(): string[] {
-  return Array.from(factories.keys());
+  return Array.from(providers.keys());
+}
+
+/** Provider selected by `DATABASE_PROVIDER`, or the given fallback. */
+export function getConfiguredProvider(fallback = "json"): string {
+  const configured = (process.env.DATABASE_PROVIDER ?? "").trim().toLowerCase();
+  return configured || fallback;
+}
+
+/**
+ * True when the given backend needs a connection string in `DATABASE_URL`.
+ * JSON files and SQLite do not. Unknown names are assumed to need one.
+ */
+export function providerRequiresDatabaseUrl(provider?: string): boolean {
+  const name = providerKey(provider ?? getConfiguredProvider());
+  const known = providers.get(name);
+  if (known) return known.requiresUrl;
+  return name !== "sqlite";
 }
 
 /** Build a new adapter for the configured provider. */
@@ -68,8 +104,8 @@ export async function createDatabase(
     .trim()
     .toLowerCase();
 
-  const factory = factories.get(provider);
-  if (!factory) {
+  const definition = providers.get(provider);
+  if (!definition) {
     if ((PLANNED_PROVIDERS as readonly string[]).includes(provider)) {
       throw new Error(
         `The "${provider}" database backend is not implemented yet. ` +
@@ -83,9 +119,19 @@ export async function createDatabase(
     );
   }
 
-  const database = await factory(config);
+  if (definition.requiresUrl && !process.env.DATABASE_URL) {
+    throw new Error(
+      `DATABASE_URL must be set when DATABASE_PROVIDER="${provider}".`,
+    );
+  }
+
+  const database = await definition.factory(config);
   await database.connect();
   return database;
+}
+
+function providerKey(name: string): string {
+  return name.trim().toLowerCase();
 }
 
 let sharedDatabase: Promise<DatabaseAdapter> | null = null;

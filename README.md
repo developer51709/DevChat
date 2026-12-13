@@ -17,7 +17,7 @@ Modern tech stack using TypeScript across the entire project
 
 - **Tailwind CSS** for rapid UI development
 
-- **Drizzle ORM** for type‑safe database access
+- **Modular database layer** with local JSON storage by default
 
 - **Vite** for fast development and bundling
 
@@ -33,11 +33,12 @@ DevChat/
 ├── server/          # Backend logic, API routes, database access
 ├── shared/          # Shared types, utilities, and logic
 │
+├── server/database/ # Database module: adapters, factory, notes
+│
 ├── package.json
 ├── tsconfig.json
 ├── tailwind.config.ts
 ├── vite.config.ts
-├── drizzle.config.ts
 │
 ├── design_guidelines.md
 └── README.md
@@ -85,7 +86,7 @@ This will run both the client and server (depending on your setup) or start the 
 |-------|------------|
 | Frontend | TypeScript, Vite, Tailwind CSS |
 | Backend | TypeScript, Node.js|
-| Database | Drizzle ORM (SQL dialect depends on your config)|
+| Database | Local JSON files (PostgreSQL, SQLite and MongoDB planned)|
 | Shared | Type-safe models & utilities|
 
 ---
