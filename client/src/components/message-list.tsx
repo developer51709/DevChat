@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import { ScrollArea } from "@/components/ui/scroll-area";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
-import { Loader2, X, Check, MoreVertical, Trash, Edit2, MessageSquare, Flag, Clock, Ban, Trash2, Smile, FileText, Download, Image as ImageIcon } from "lucide-react";
+import { Loader2, X, Check, MoreVertical, Trash, Edit2, MessageSquare, Flag, Clock, Ban, Trash2, Smile, FileText, Download, Image as ImageIcon, Shield, ShieldCheck } from "lucide-react";
 import { type MessageWithUser, type User } from "@shared/schema";
 import { formatDistanceToNow } from "date-fns";
 import { Button } from "@/components/ui/button";
@@ -9,8 +9,6 @@ import { apiRequest, queryClient } from "@/lib/queryClient";
 import { useMutation } from "@tanstack/react-query";
 import { useToast } from "@/hooks/use-toast";
 import { Link } from "wouter";
-import { Badge } from "@/components/ui/badge";
-import { ShieldAlert, ShieldCheck } from "lucide-react";
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -273,16 +271,22 @@ export function MessageList({
                       </span>
                     </Link>
                     {message.user.role === "admin" && (
-                      <Badge variant="secondary" className="h-4 px-1 gap-1 text-[10px] bg-red-500/10 text-red-500 border-red-500/20">
-                        <ShieldAlert className="h-3 w-3" />
+                      <span
+                        className="role-pill role-pill-admin"
+                        data-testid={`message-role-${message.id}`}
+                      >
+                        <ShieldCheck className="h-2.5 w-2.5" aria-hidden="true" />
                         Admin
-                      </Badge>
+                      </span>
                     )}
                     {message.user.role === "moderator" && (
-                      <Badge variant="secondary" className="h-4 px-1 gap-1 text-[10px] bg-blue-500/10 text-blue-500 border-blue-500/20">
-                        <ShieldCheck className="h-3 w-3" />
+                      <span
+                        className="role-pill role-pill-moderator"
+                        data-testid={`message-role-${message.id}`}
+                      >
+                        <Shield className="h-2.5 w-2.5" aria-hidden="true" />
                         Mod
-                      </Badge>
+                      </span>
                     )}
                     <span
                       className="text-xs text-muted-foreground"

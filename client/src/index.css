@@ -3,6 +3,32 @@
 @tailwind utilities;
 
 /*
+ * Role pills beside staff names: small, opaque tints with no border, in the
+ * same style as the rest of the surfaces.
+ */
+.role-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.25rem;
+  height: 1.125rem;
+  padding: 0 0.4375rem;
+  border-radius: 9999px;
+  font-size: 10px;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+.role-pill-admin {
+  background-color: #1c2a4d;
+  color: #9db4ff;
+}
+.role-pill-moderator {
+  background-color: #16301f;
+  color: #7fdc9f;
+}
+
+/*
  * Site typeface, taken from the portfolio (Google Sans Flex, OFL licence).
  * One variable file covers every weight.
  */
