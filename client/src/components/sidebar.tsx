@@ -1,7 +1,7 @@
 import { useState, useEffect } from "react";
 import { useQuery, useMutation } from "@tanstack/react-query";
 import { Link } from "wouter";
-import { Hash, MessageSquare, Plus, Settings, Shield, User as UserIcon, Flag, Trash2 } from "lucide-react";
+import { Hash, MessageSquare, Plus, Settings, Shield, Trash2, MoreHorizontal, X } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Badge } from "@/components/ui/badge";
@@ -16,6 +16,12 @@ import {
 } from "@/components/ui/dialog";
 import { ScrollArea } from "@/components/ui/scroll-area";
 import { useToast } from "@/hooks/use-toast";
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu";
 
 interface SidebarProps {
   channels: ChannelWithCreator[];
@@ -29,6 +35,7 @@ interface SidebarProps {
   onDeleteChannel: (channel: ChannelWithCreator) => void;
   isLoading: boolean;
   isAdmin: boolean;
+  onClose?: () => void;
 }
 
 export function Sidebar({
@@ -43,11 +50,21 @@ export function Sidebar({
   onDeleteChannel,
   isLoading,
   isAdmin,
+  onClose,
 }: SidebarProps) {
   return (
     <div className="flex flex-col h-full bg-[#2b2d31] text-[#949ba4]">
-      <div className="p-4 shadow-sm flex items-center justify-between">
-        <h1 className="font-bold text-white truncate">Discord Devs</h1>
+      <div className="p-4 shadow-sm flex items-center justify-between border-b border-white/5">
+        <h1 className="font-bold text-white truncate">DevChat</h1>
+        <Button
+          variant="ghost"
+          size="icon"
+          className="lg:hidden h-8 w-8 text-[#949ba4] hover:text-white"
+          onClick={onClose}
+          aria-label="Close navigation"
+        >
+          <X className="h-5 w-5" />
+        </Button>
       </div>
 
       <div className="flex-1 overflow-y-auto custom-scrollbar px-2 space-y-4 pt-4">
@@ -74,30 +91,49 @@ export function Sidebar({
               ))
             ) : (
               channels.map((channel) => (
-                <button
+                <div
                   key={channel.id}
-                  onClick={() => onChannelSelect(channel.id)}
                   className={`
-                    w-full flex items-center gap-2 px-2 py-1 rounded-md transition-colors group
-                    ${activeChannelId === channel.id 
-                      ? "bg-[#3f4147] text-white" 
-                      : "hover:bg-[#35373c] hover:text-[#dbdee1]"}
+                    group flex items-center gap-1 rounded-md transition-colors
+                    ${activeChannelId === channel.id
+                      ? "bg-[#3f4147] text-white"
+                      : "text-[#949ba4] hover:bg-[#35373c] hover:text-[#dbdee1]"}
                   `}
                 >
-                  <Hash className="h-5 w-5 text-[#80848e]" />
-                  <span className="truncate flex-1 text-left">{channel.name}</span>
+                  <button
+                    onClick={() => onChannelSelect(channel.id)}
+                    className="flex flex-1 min-w-0 items-center gap-2 px-2 py-1.5 rounded-md text-left focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-white/40"
+                    aria-current={activeChannelId === channel.id ? "true" : undefined}
+                  >
+                    <Hash className="h-5 w-5 flex-shrink-0 text-[#80848e]" />
+                    <span className="truncate flex-1">{channel.name}</span>
+                  </button>
                   {isAdmin && (
-                    <div className="hidden group-hover:flex items-center gap-1">
-                      <Settings
-                        className="h-3.5 w-3.5 hover:text-white transition-colors"
-                        onClick={(e) => {
-                          e.stopPropagation();
-                          onEditChannel(channel);
-                        }}
-                      />
-                    </div>
+                    <DropdownMenu>
+                      <DropdownMenuTrigger asChild>
+                        <button
+                          className="mr-1 flex h-7 w-7 flex-shrink-0 items-center justify-center rounded text-[#949ba4] transition-opacity hover:bg-white/10 hover:text-white opacity-100 lg:opacity-0 lg:group-hover:opacity-100"
+                          aria-label={`Channel options for ${channel.name}`}
+                        >
+                          <MoreHorizontal className="h-4 w-4" />
+                        </button>
+                      </DropdownMenuTrigger>
+                      <DropdownMenuContent align="end" className="w-44">
+                        <DropdownMenuItem onClick={() => onEditChannel(channel)}>
+                          <Settings className="mr-2 h-4 w-4" />
+                          Edit channel
+                        </DropdownMenuItem>
+                        <DropdownMenuItem
+                          className="text-destructive"
+                          onClick={() => onDeleteChannel(channel)}
+                        >
+                          <Trash2 className="mr-2 h-4 w-4" />
+                          Delete channel
+                        </DropdownMenuItem>
+                      </DropdownMenuContent>
+                    </DropdownMenu>
                   )}
-                </button>
+                </div>
               ))
             )}
           </div>
@@ -138,17 +174,11 @@ export function Sidebar({
           </div>
         </div>
 
-        <div className="pt-4 border-t border-white/5 space-y-2">
-          {isAdmin && <ReportsDialog />}
-          {isAdmin && (
-            <Link href="/admin">
-              <Button variant="ghost" className="w-full justify-start gap-2 text-[#949ba4] hover:text-white">
-                <Shield className="h-4 w-4" />
-                Admin Dashboard
-              </Button>
-            </Link>
-          )}
-        </div>
+        {isAdmin && (
+          <div className="pt-4 border-t border-white/5 space-y-2">
+            <ReportsDialog />
+          </div>
+        )}
       </div>
     </div>
   );

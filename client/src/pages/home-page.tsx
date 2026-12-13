@@ -11,8 +11,17 @@ import { EditChannelDialog } from "@/components/edit-channel-dialog";
 import { DeleteChannelDialog } from "@/components/delete-channel-dialog";
 import { useToast } from "@/hooks/use-toast";
 import { apiRequest, queryClient } from "@/lib/queryClient";
-import { Menu, Shield } from "lucide-react";
+import { Menu, Shield, Settings, LogOut, User as UserIcon } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuLabel,
+  DropdownMenuSeparator,
+  DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu";
 import { Link } from "wouter";
 import {
   type ChannelWithCreator,
@@ -254,8 +263,8 @@ export default function HomePage() {
       )}
 
       <div className={`
-        fixed inset-y-0 left-0 w-72 bg-[#2b2d31] border-r border-border z-50 transform transition-transform duration-300 lg:relative lg:translate-x-0
-        ${isSidebarOpen ? "translate-x-0" : "-translate-x-full"}
+        fixed inset-y-0 left-0 w-72 max-w-[85vw] bg-[#2b2d31] border-r border-border z-50 transform transition-transform duration-300 lg:relative lg:translate-x-0
+        ${isSidebarOpen ? "translate-x-0 visible" : "-translate-x-full invisible"} lg:visible
       `}>
           <div className="h-full flex flex-col">
             <div className="flex-1 overflow-hidden">
@@ -271,6 +280,7 @@ export default function HomePage() {
                 onDeleteChannel={(c) => { setSelectedChannel(c); setIsDeleteChannelOpen(true); }}
                 isLoading={channelsLoading}
                 isAdmin={isAdmin}
+                onClose={() => setIsSidebarOpen(false)}
               />
             </div>
             {user && (
@@ -285,24 +295,76 @@ export default function HomePage() {
       </div>
 
       <div className="flex-1 flex flex-col min-w-0 bg-[#313338]">
-        <header className="h-14 border-b border-[#1f2124] px-4 flex items-center justify-between bg-[#313338] shadow-sm">
-          <div className="flex items-center gap-2 truncate">
-            <Button variant="ghost" size="icon" className="lg:hidden text-[#949ba4]" onClick={() => setIsSidebarOpen(true)}>
+        <header className="h-14 flex-shrink-0 border-b border-[#1f2124] px-3 sm:px-4 flex items-center justify-between gap-2 bg-[#313338] shadow-sm">
+          <div className="flex items-center gap-1 min-w-0">
+            <Button
+              variant="ghost"
+              size="icon"
+              className="lg:hidden text-[#949ba4] hover:text-white"
+              onClick={() => setIsSidebarOpen(true)}
+              aria-label="Open navigation"
+            >
               <Menu className="h-6 w-6" />
             </Button>
             {viewMode === "channel" && activeChannel ? (
               <h1 className="text-base font-semibold text-white truncate"># {activeChannel.name}</h1>
             ) : viewMode === "dm" && activeDMUser ? (
               <h1 className="text-base font-semibold text-white truncate">@ {activeDMUser.displayName || activeDMUser.username}</h1>
-            ) : null}
+            ) : (
+              <h1 className="text-base font-semibold text-white truncate">DevChat</h1>
+            )}
           </div>
-          {isAdmin && viewMode === "channel" && (
-            <Link href="/admin">
-              <Button variant="ghost" size="sm" className="gap-2 text-[#949ba4] hover:text-white">
-                <Shield className="h-4 w-4" /> Admin
-              </Button>
-            </Link>
-          )}
+          <div className="flex items-center gap-1 flex-shrink-0">
+            {isAdmin && (
+              <Link href="/admin">
+                <Button variant="ghost" size="sm" className="hidden sm:inline-flex gap-2 text-[#949ba4] hover:text-white">
+                  <Shield className="h-4 w-4" /> Admin
+                </Button>
+              </Link>
+            )}
+            <DropdownMenu>
+              <DropdownMenuTrigger asChild>
+                <Button variant="ghost" size="icon" className="h-9 w-9 rounded-full" aria-label="Account menu">
+                  <Avatar className="h-8 w-8">
+                    <AvatarImage src={user?.avatarUrl || ""} alt={user?.username || "User"} />
+                    <AvatarFallback className="bg-primary/20 text-primary text-xs font-semibold">
+                      {(user?.displayName || user?.username || "?").slice(0, 2).toUpperCase()}
+                    </AvatarFallback>
+                  </Avatar>
+                </Button>
+              </DropdownMenuTrigger>
+              <DropdownMenuContent align="end" className="w-52">
+                <DropdownMenuLabel className="truncate">
+                  {user?.displayName || user?.username}
+                </DropdownMenuLabel>
+                <DropdownMenuSeparator />
+                <Link href={`/profile/${user?.id ?? ""}`}>
+                  <DropdownMenuItem className="cursor-pointer">
+                    <UserIcon className="mr-2 h-4 w-4" /> Profile
+                  </DropdownMenuItem>
+                </Link>
+                <Link href="/settings">
+                  <DropdownMenuItem className="cursor-pointer">
+                    <Settings className="mr-2 h-4 w-4" /> Settings
+                  </DropdownMenuItem>
+                </Link>
+                {isAdmin && (
+                  <Link href="/admin">
+                    <DropdownMenuItem className="cursor-pointer">
+                      <Shield className="mr-2 h-4 w-4" /> Admin dashboard
+                    </DropdownMenuItem>
+                  </Link>
+                )}
+                <DropdownMenuSeparator />
+                <DropdownMenuItem
+                  className="cursor-pointer text-destructive"
+                  onClick={() => logoutMutation.mutate()}
+                >
+                  <LogOut className="mr-2 h-4 w-4" /> Log out
+                </DropdownMenuItem>
+              </DropdownMenuContent>
+            </DropdownMenu>
+          </div>
         </header>
 
         <main className="flex-1 flex flex-col min-h-0">

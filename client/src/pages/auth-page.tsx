@@ -41,14 +41,14 @@ export default function AuthPage() {
   return (
     <div className="min-h-screen grid lg:grid-cols-2">
       {/* Left side - Auth forms */}
-      <div className="flex items-center justify-center p-8 bg-background">
+      <div className="flex items-center justify-center p-4 sm:p-8 bg-background">
         <div className="w-full max-w-md space-y-8">
           <div className="text-center">
             <div className="inline-flex items-center justify-center w-12 h-12 bg-primary/20 rounded-lg mb-4">
               <Hash className="h-6 w-6 text-primary" />
             </div>
             <h1 className="text-2xl font-bold text-foreground">
-              Developers Board
+              DevChat
             </h1>
             <p className="text-muted-foreground mt-2">
               Real-time team collaboration

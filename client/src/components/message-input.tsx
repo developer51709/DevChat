@@ -146,6 +146,7 @@ export function MessageInput({
             onClick={() => fileInputRef.current?.click()}
             disabled={disabled || uploading}
             className="flex-shrink-0"
+            aria-label="Attach a file"
             data-testid="button-attach-file"
           >
             <Paperclip className="h-4 w-4" />
@@ -164,12 +165,13 @@ export function MessageInput({
             disabled={isSendDisabled}
             size="icon"
             className="flex-shrink-0"
+            aria-label="Send message"
             data-testid="button-send-message"
           >
             {uploading ? <Loader2 className="h-4 w-4 animate-spin" /> : <Send className="h-4 w-4" />}
           </Button>
         </div>
-        <p className="text-xs text-muted-foreground mt-2">
+        <p className="hidden sm:block text-xs text-muted-foreground mt-2">
           Press Enter to send, Shift+Enter for new line
         </p>
       </div>

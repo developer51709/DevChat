@@ -337,7 +337,7 @@ export function MessageList({
               </div>
 
               {!isEditing && (
-                <div className="flex items-center gap-2 opacity-0 group-hover:opacity-100 transition-opacity">
+                <div className="flex items-center gap-2 opacity-100 lg:opacity-0 lg:group-hover:opacity-100 transition-opacity">
                   {isCurrentUser ? (
                     <div className="flex items-center">
                       <Button
@@ -348,6 +348,7 @@ export function MessageList({
                           setEditingId(message.id);
                           setEditContent(message.content);
                         }}
+                        aria-label="Edit message"
                         data-testid={`button-edit-message-${message.id}`}
                       >
                         <Edit2 className="h-4 w-4" />
@@ -357,6 +358,7 @@ export function MessageList({
                         size="icon"
                         className="h-8 w-8 text-muted-foreground hover:text-destructive"
                         onClick={() => deleteMutation.mutate(message.id)}
+                        aria-label="Delete message"
                         data-testid={`button-delete-message-${message.id}`}
                       >
                         <Trash2 className="h-4 w-4" />
@@ -365,7 +367,7 @@ export function MessageList({
                   ) : (
                     <DropdownMenu>
                       <DropdownMenuTrigger asChild>
-                        <Button variant="ghost" size="icon" className="h-8 w-8">
+                        <Button variant="ghost" size="icon" className="h-8 w-8" aria-label="Message actions">
                           <MoreVertical className="h-4 w-4" />
                         </Button>
                       </DropdownMenuTrigger>

@@ -18,11 +18,12 @@ import {
 } from "@/components/ui/select";
 import { Button } from "@/components/ui/button";
 import { useToast } from "@/hooks/use-toast";
-import { Loader2, Trash2, Shield, User as UserIcon } from "lucide-react";
+import { Loader2, Trash2, Shield, User as UserIcon, ChevronLeft } from "lucide-react";
 import { useAuth } from "@/hooks/use-auth";
-import { Redirect } from "wouter";
+import { Link, Redirect } from "wouter";
 
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { Badge } from "@/components/ui/badge";
 import { formatDistanceToNow } from "date-fns";
 
 export default function AdminPage() {
@@ -72,6 +73,75 @@ export default function AdminPage() {
     },
   });
 
+  const isRestricted = (user: User) =>
+    Boolean(user.isBanned) ||
+    Boolean(user.timeoutUntil && new Date(user.timeoutUntil) > new Date());
+
+  const clearRestriction = async (user: User) => {
+    if (user.isBanned) {
+      if (!confirm(`Unban ${user.username}?`)) return;
+      await apiRequest("POST", `/api/admin/users/${user.id}/unban`, {});
+    } else {
+      if (!confirm(`Remove timeout for ${user.username}?`)) return;
+      await apiRequest("POST", `/api/admin/users/${user.id}/untimeout`, {});
+    }
+    queryClient.invalidateQueries({ queryKey: ["/api/admin/users"] });
+  };
+
+  const removeUser = (user: User) => {
+    if (confirm(`Are you sure you want to delete ${user.username}?`)) {
+      deleteUserMutation.mutate(user.id);
+    }
+  };
+
+  const renderRoleSelect = (user: User, className = "") => (
+    <Select
+      defaultValue={user.role}
+      onValueChange={(role) =>
+        updateRoleMutation.mutate({ userId: user.id, role })
+      }
+      disabled={user.id === currentUser?.id || updateRoleMutation.isPending}
+    >
+      <SelectTrigger className={`h-8 ${className || "w-[140px]"}`}>
+        <SelectValue />
+      </SelectTrigger>
+      <SelectContent>
+        <SelectItem value="user">User</SelectItem>
+        <SelectItem value="moderator">Moderator</SelectItem>
+        <SelectItem value="admin">Admin</SelectItem>
+      </SelectContent>
+    </Select>
+  );
+
+  const renderActions = (user: User, withLabels = false) => (
+    <div className="flex items-center gap-1">
+      <Button
+        variant="ghost"
+        size={withLabels ? "sm" : "icon"}
+        className="text-primary hover:text-primary hover:bg-primary/10"
+        onClick={() => clearRestriction(user)}
+        disabled={!isRestricted(user)}
+        aria-label={user.isBanned ? "Unban user" : "Remove timeout"}
+      >
+        <Shield className="h-4 w-4" />
+        {withLabels && (
+          <span className="ml-2">{user.isBanned ? "Unban" : "Remove timeout"}</span>
+        )}
+      </Button>
+      <Button
+        variant="ghost"
+        size={withLabels ? "sm" : "icon"}
+        className="text-destructive hover:text-destructive hover:bg-destructive/10"
+        disabled={user.id === currentUser?.id || deleteUserMutation.isPending}
+        onClick={() => removeUser(user)}
+        aria-label="Delete user"
+      >
+        <Trash2 className="h-4 w-4" />
+        {withLabels && <span className="ml-2">Delete</span>}
+      </Button>
+    </div>
+  );
+
   if (currentUser?.role !== "admin") {
     return <Redirect to="/" />;
   }
@@ -85,11 +155,16 @@ export default function AdminPage() {
   }
 
   return (
-    <div className="container mx-auto py-8 px-4">
-      <div className="flex items-center justify-between mb-8">
+    <div className="container mx-auto py-6 sm:py-8 px-4">
+      <div className="mb-6 flex items-center gap-3">
+        <Link href="/">
+          <Button variant="ghost" size="icon" aria-label="Back to chat">
+            <ChevronLeft className="h-4 w-4" />
+          </Button>
+        </Link>
         <div>
-          <h1 className="text-3xl font-bold">Admin Management</h1>
-          <p className="text-muted-foreground">Manage user roles and accounts</p>
+          <h1 className="text-2xl sm:text-3xl font-bold">Admin</h1>
+          <p className="text-sm text-muted-foreground">Manage users, roles and moderation logs</p>
         </div>
       </div>
 
@@ -100,7 +175,49 @@ export default function AdminPage() {
         </TabsList>
 
         <TabsContent value="users" className="space-y-4">
-          <div className="border rounded-lg overflow-hidden bg-card">
+          {/* Phones: one card per user, so every control stays on screen */}
+          <div className="space-y-3 sm:hidden">
+            {users?.length ? (
+              users.map((user) => (
+                <div key={user.id} className="space-y-3 rounded-lg border bg-card p-4">
+                  <div className="flex items-start justify-between gap-2">
+                    <div className="flex min-w-0 items-center gap-2">
+                      <div className="flex h-8 w-8 flex-shrink-0 items-center justify-center rounded-full bg-primary/10">
+                        <UserIcon className="h-4 w-4 text-primary" />
+                      </div>
+                      <div className="min-w-0">
+                        <p className="truncate font-medium">
+                          {user.displayName || user.username}
+                        </p>
+                        <p className="truncate text-sm text-muted-foreground">
+                          @{user.username}
+                        </p>
+                      </div>
+                    </div>
+                    {isRestricted(user) && (
+                      <Badge variant="destructive">
+                        {user.isBanned ? "Banned" : "Timed out"}
+                      </Badge>
+                    )}
+                  </div>
+                  <div className="flex items-center justify-between gap-2">
+                    <span className="text-xs uppercase tracking-wide text-muted-foreground">
+                      Role
+                    </span>
+                    {renderRoleSelect(user, "w-[150px]")}
+                  </div>
+                  <div className="flex items-center justify-end gap-2 border-t pt-3">
+                    {renderActions(user, true)}
+                  </div>
+                </div>
+              ))
+            ) : (
+              <p className="py-8 text-center text-muted-foreground">No users found</p>
+            )}
+          </div>
+
+          {/* Tablets and desktops: the table */}
+          <div className="hidden border rounded-lg overflow-hidden bg-card sm:block">
             <Table>
               <TableHeader>
                 <TableRow>
@@ -126,61 +243,9 @@ export default function AdminPage() {
                     <TableCell className="text-muted-foreground">
                       @{user.username}
                     </TableCell>
-                    <TableCell>
-                      <Select
-                        defaultValue={user.role}
-                        onValueChange={(role) =>
-                          updateRoleMutation.mutate({ userId: user.id, role })
-                        }
-                        disabled={user.id === currentUser.id || updateRoleMutation.isPending}
-                      >
-                        <SelectTrigger className="w-[140px] h-8">
-                          <SelectValue />
-                        </SelectTrigger>
-                        <SelectContent>
-                          <SelectItem value="user">User</SelectItem>
-                          <SelectItem value="moderator">Moderator</SelectItem>
-                          <SelectItem value="admin">Admin</SelectItem>
-                        </SelectContent>
-                      </Select>
-                    </TableCell>
+                    <TableCell>{renderRoleSelect(user)}</TableCell>
                     <TableCell className="text-right">
-                        <div className="flex items-center gap-1">
-                          <Button
-                            variant="ghost"
-                            size="icon"
-                            className="text-primary hover:text-primary hover:bg-primary/10"
-                            onClick={async () => {
-                              if (user.isBanned) {
-                                if (confirm(`Unban ${user.username}?`)) {
-                                  await apiRequest("POST", `/api/admin/users/${user.id}/unban`, {});
-                                  queryClient.invalidateQueries({ queryKey: ["/api/admin/users"] });
-                                }
-                              } else if (user.timeoutUntil && new Date(user.timeoutUntil) > new Date()) {
-                                if (confirm(`Remove timeout for ${user.username}?`)) {
-                                  await apiRequest("POST", `/api/admin/users/${user.id}/untimeout`, {});
-                                  queryClient.invalidateQueries({ queryKey: ["/api/admin/users"] });
-                                }
-                              }
-                            }}
-                            disabled={!user.isBanned && (!user.timeoutUntil || new Date(user.timeoutUntil) <= new Date())}
-                          >
-                            <Shield className="h-4 w-4" />
-                          </Button>
-                          <Button
-                            variant="ghost"
-                            size="icon"
-                            className="text-destructive hover:text-destructive hover:bg-destructive/10"
-                            disabled={user.id === currentUser.id || deleteUserMutation.isPending}
-                            onClick={() => {
-                              if (confirm(`Are you sure you want to delete ${user.username}?`)) {
-                                deleteUserMutation.mutate(user.id);
-                              }
-                            }}
-                          >
-                            <Trash2 className="h-4 w-4" />
-                          </Button>
-                        </div>
+                      <div className="flex justify-end">{renderActions(user)}</div>
                     </TableCell>
                   </TableRow>
                 ))}
@@ -190,7 +255,36 @@ export default function AdminPage() {
         </TabsContent>
 
         <TabsContent value="logs">
-          <div className="border rounded-lg overflow-hidden bg-card">
+          {/* Phones: one card per log entry */}
+          <div className="space-y-3 sm:hidden">
+            {logs?.length ? (
+              logs.map((log) => (
+                <div key={log.id} className="space-y-2 rounded-lg border bg-card p-4">
+                  <div className="flex items-center justify-between gap-2">
+                    <span className="font-medium capitalize">
+                      {log.action.replace("_", " ")}
+                    </span>
+                    <span className="flex-shrink-0 text-xs text-muted-foreground">
+                      {formatDistanceToNow(new Date(log.createdAt), { addSuffix: true })}
+                    </span>
+                  </div>
+                  <p className="text-sm text-muted-foreground">
+                    {log.admin.displayName || log.admin.username}
+                  </p>
+                  {log.reason && <p className="text-sm">{log.reason}</p>}
+                  <p className="break-all font-mono text-xs text-muted-foreground">
+                    Target: {log.targetId}
+                  </p>
+                </div>
+              ))
+            ) : (
+              <p className="py-8 text-center text-muted-foreground">
+                No moderation logs found
+              </p>
+            )}
+          </div>
+
+          <div className="hidden border rounded-lg overflow-hidden bg-card sm:block">
             <Table>
               <TableHeader>
                 <TableRow>
